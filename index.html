@@ -1467,6 +1467,8 @@ CD.defaultState = function () {
     checkin: { date: "", passed: {} },
     avatars: {},
     checkinWave: false,
+    castRoom: "",      // 手机推送的房间号
+    castText: "",      // 手机推来的临时文字
     checkinHistory: [],
     geren: { done: {}, rate: 0.9, fontSize: 34, idx: 0, pick: "" },
     students: {
@@ -3226,7 +3228,7 @@ CD.validatePackage = function (obj) {
   "use strict";
 
   /* ================= 音浪：背景式声音驱动光环 ================= */
-  const WAVE_PATTERNS = ["光环", "音符", "星星", "太阳"];
+  const WAVE_PATTERNS = ["光环", "音符", "星星", "太阳", "波浪", "粒子", "竖条"];
   const wave = {
     on: false, live: false, smooth: 0, raf: 0,
     ctx: null, ana: null, data: null, stream: null,
@@ -3384,6 +3386,12 @@ CD.validatePackage = function (obj) {
         const size = 5 + 6 * L;
         symbol(g, x, y, size, pat, i % 3 === 0 ? wave.gold : wave.ink, 0.35 + 0.4 * L);
       }
+    } else if (pat === "波浪") {
+      drawWaves(g, w, h, base, L, cx, cy);
+    } else if (pat === "粒子") {
+      drawDots(g, w, h, base, L, cx, cy);
+    } else if (pat === "竖条") {
+      drawBars(g, w, h, base, L);
     } else {
       // 光环：内圈再补一条亮环
       g.beginPath();
@@ -3393,6 +3401,61 @@ CD.validatePackage = function (obj) {
       g.stroke();
     }
     g.globalCompositeOperation = prevOp;
+  }
+
+  /* ——— 新形状三种：波浪线 / 粒子 / 竖条 ——— */
+  function drawWaves(g, w, h, base, L, cx, cy) {
+    const t = Date.now();
+    for (let k = 0; k < 3; k++) {
+      const y0 = cy + (k - 1) * base * 0.24;
+      const amp = base * (0.05 + 0.16 * L) * (k === 1 ? 1.15 : 0.85);
+      g.beginPath();
+      for (let x = 0; x <= w; x += 6) {
+        const y = y0 + Math.sin(x / (70 + k * 22) + t / (900 + k * 260)) * amp
+          + Math.sin(x / (23 + k * 9) + t / 420) * amp * 0.28;
+        if (x === 0) g.moveTo(x, y); else g.lineTo(x, y);
+      }
+      g.strokeStyle = k === 1 ? hexA(wave.gold, 0.30 + 0.35 * L) : hexA(wave.ink, 0.18 + 0.30 * L);
+      g.lineWidth = k === 1 ? 3 : 2;
+      g.lineJoin = "round";
+      g.stroke();
+    }
+  }
+
+  function drawDots(g, w, h, base, L, cx, cy) {
+    const t = Date.now() / 1000;
+    const N = 44;
+    for (let i = 0; i < N; i++) {
+      const a = (i / N) * Math.PI * 2 + t * 0.22;
+      const ring = i % 2 ? 1.05 : 1.42;
+      const r = base * (0.28 + 0.34 * L) * ring * (0.94 + 0.12 * Math.sin(t * 1.7 + i));
+      const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+      const s = 1.6 + 2.6 * L * (0.6 + 0.4 * Math.sin(t * 2.4 + i * 1.3));
+      g.beginPath();
+      g.arc(x, y, Math.max(1, s), 0, Math.PI * 2);
+      g.fillStyle = i % 5 === 0 ? hexA(wave.gold, 0.35 + 0.4 * L) : hexA(wave.ink, 0.22 + 0.38 * L);
+      g.fill();
+    }
+  }
+
+  function drawBars(g, w, h, base, L) {
+    const t = Date.now() / 1000;
+    const N = 28;
+    const gap = w / N;
+    const bottom = h * 0.97;
+    for (let i = 0; i < N; i++) {
+      const ph = Math.sin(t * 2.1 + i * 0.62) * 0.5 + 0.5;
+      const lift = Math.sin(t * 0.9 + i * 0.21) * 0.5 + 0.5;
+      const bh = h * (0.05 + 0.30 * L) * (0.35 + 0.75 * ph) * (0.6 + 0.5 * lift);
+      const x = i * gap + gap * 0.24;
+      const bw = gap * 0.52;
+      const grd = g.createLinearGradient(0, bottom - bh, 0, bottom);
+      grd.addColorStop(0, hexA(wave.gold, 0.34 + 0.4 * L));
+      grd.addColorStop(1, hexA(wave.ink, 0.05));
+      g.fillStyle = grd;
+      if (g.roundRect) { g.beginPath(); g.roundRect(x, bottom - bh, bw, bh, bw * 0.5); g.fill(); }
+      else g.fillRect(x, bottom - bh, bw, bh);
+    }
   }
 
   function symbol(g, x, y, s, kind, color, alpha) {
@@ -5310,7 +5373,7 @@ CD.validatePackage = function (obj) {
     "<p>面向中小学教师的<strong>数字化教室桌面</strong>：打开就是教室那台电脑的桌面，早上第一件事——早读任务，就摆在正中间。左边是导航，桌面上的卡片可以随便拖、随便改大小。</p>" +
     "<h3>每天怎么用</h3>" +
     "<ol><li><strong>早读中心</strong>：写今天要读的东西，存下来；点「送进带背」。</li>" +
-    "<li><strong>早读打卡</strong>：点名字就打卡，已打卡的会显示几点打的；可以抽一个还没打的、生成截图发家长群、把今天存档。</li>" +
+    "<li><strong>早读打卡</strong>：点名字就打卡，已打卡的会显示几点打的；可以抽一个还没打的、生成截图、把今天存档。</li>" +
     "<li><strong>全班带背</strong>：投到教室大屏上，一句一句念；音浪会跟着全班的读书声起伏（点开先动，允许麦克风后才真收音）；全屏后控制栏移上去才出来。</li>" +
     "<li><strong>个人背</strong>：先听示范（TTS），再跟读，够分了自动过关，同时记进今天的打卡。</li>" +
     "<li><strong>扫码投屏</strong>（左边「教室」里）：把这篇课文做成二维码，手机扫了就在手机上打开同一篇；带背页右上也有「投到手机」直达。</li>" +
@@ -5339,12 +5402,16 @@ CD.validatePackage = function (obj) {
     "</div>";
 })();
 /* ==========================================================
-   ClassDesk · 扫码投屏（真二维码，手机扫码看同一篇课文）
+   ClassDesk · 扫码投屏
+   两个方向：
+   ① 推送到电脑（默认）—— 手机扫码 → 选一篇 / 贴一段 → 教室电脑大屏显示
+   ② 发到手机看 —— 电脑出二维码 → 手机打开看同一篇（原来那个）
+   通道：ntfy.sh 公共消息服务（免注册，POST 发、SSE 收，CORS 全开）
    ========================================================== */
 (function () {
   "use strict";
 
-  /* UTF-8 → base64url（纯 ASCII，二维码编码最稳） */
+  /* ---------- UTF-8 → base64url ---------- */
   function b64uEncode(str) {
     const bytes = new TextEncoder().encode(str);
     let bin = "";
@@ -5363,12 +5430,12 @@ CD.validatePackage = function (obj) {
   CD.castPack = function (art) {
     return b64uEncode(JSON.stringify({ n: art ? art.name : "", c: art ? art.content : "" }));
   };
-  CD.castUrl = function (art) {
-    const base = location.origin && location.origin !== "null"
+  function baseUrl() {
+    return location.origin && location.origin !== "null"
       ? location.origin + location.pathname
       : String(location.href).split("#")[0];
-    return base + "#cast=" + CD.castPack(art);
-  };
+  }
+  CD.castUrl = function (art) { return baseUrl() + "#cast=" + CD.castPack(art); };
   CD.parseCast = function () {
     const h = String(location.hash || "");
     const i = h.indexOf("#cast=");
@@ -5379,11 +5446,17 @@ CD.validatePackage = function (obj) {
       return o;
     } catch (e) { return null; }
   };
+  CD.parsePush = function () {
+    const h = String(location.hash || "");
+    const i = h.indexOf("#push=");
+    if (i < 0) return null;
+    const room = h.slice(i + 6).replace(/[^a-z0-9]/gi, "").slice(0, 24);
+    return room || null;
+  };
 
-  /* 画二维码 */
+  /* ---------- 画二维码 ---------- */
   CD.drawQR = function (cv, text, targetPx) {
-    if (!cv) return false;
-    if (typeof qrcode !== "function") return false;
+    if (!cv || typeof qrcode !== "function") return false;
     let qr;
     try {
       qr = qrcode(0, "L");
@@ -5408,79 +5481,274 @@ CD.validatePackage = function (obj) {
     return true;
   };
 
+  /* ================= 通道 ================= */
+  const CH = "https://ntfy.sh";
+  const CHAR = "abcdefghjkmnpqrstuvwxyz23456789";
+
+  CD.CH = {
+    room: function () {
+      if (!CD.S.castRoom) {
+        let s = "";
+        for (let i = 0; i < 8; i++) s += CHAR[Math.floor(Math.random() * CHAR.length)];
+        CD.S.castRoom = "cd" + s;
+        CD.save();
+      }
+      return CD.S.castRoom;
+    },
+    newRoom: function () {
+      CD.S.castRoom = "";
+      const r = CD.CH.room();
+      return r;
+    },
+    publish: function (topic, obj) {
+      try {
+        return fetch(CH + "/" + topic, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify(obj)
+        }).then(function (r) { return r.ok; }).catch(function () { return false; });
+      } catch (e) { return Promise.resolve(false); }
+    },
+    subscribe: function (topic, onMsg, onState) {
+      if (typeof EventSource === "undefined") { if (onState) onState("unsupported"); return null; }
+      let es;
+      try { es = new EventSource(CH + "/" + topic + "/sse?since=45s"); }
+      catch (e) { if (onState) onState("error"); return null; }
+      es.onopen = function () { if (onState) onState("open"); };
+      es.onerror = function () { if (onState) onState("wait"); };
+      es.onmessage = function (ev) {
+        let d = null;
+        try { d = JSON.parse(ev.data); } catch (e) { return; }
+        if (!d || d.event !== "message" || !d.message) return;
+        let payload = null;
+        try { payload = JSON.parse(d.message); } catch (e) { return; }
+        onMsg(payload);
+      };
+      return es;
+    }
+  };
+
+  /* ================= 电脑端：接收手机推送 ================= */
+  let esIn = null, castState = "off", lastFrom = "";
+
+  function setState(s) {
+    castState = s;
+    const box = document.getElementById("castState");
+    if (!box) return;
+    const map = {
+      off: ["未开", "mute"], connecting: ["连接中…", "warn"], on: ["手机已连上", "ok"],
+      wait: ["等手机连…", "warn"], unsupported: ["浏览器不支持", "err"], error: ["连不上", "err"]
+    };
+    const v = map[s] || map.off;
+    box.className = "badge " + (v[1] === "ok" ? "" : v[1]);
+    box.textContent = v[0];
+    const dot = document.getElementById("castDot");
+    if (dot) dot.classList.toggle("on", s === "on");
+  }
+
+  function sendList() {
+    const room = CD.CH.room();
+    const items = CD.S.articles.slice(0, 40).map(function (a) {
+      return {
+        id: a.id, name: a.name,
+        sub: [a.subject, a.grade].filter(Boolean).join(" · "),
+        n: CD.splitSentences(a.content).length
+      };
+    });
+    return CD.CH.publish(room + "d", { t: "list", items: items, want: "s" });
+  }
+
+  function castShow(art, from) {
+    CD.S.recite.articleId = art.id;
+    CD.S.recite.index = 0;
+    CD.S.ui.view = "recite";        // 必须真的切到带背页，不然 render 会把沉浸态收掉
+    CD.save();
+    CD._immersive = true;
+    document.body.classList.add("immersive");
+    CD.render();
+    lastFrom = from || "";
+    CD.toast("手机投屏：正在显示《" + art.name + "》", "ok", 2600);
+  }
+
+  function onPhoneMsg(msg) {
+    if (!msg || !msg.t) return;
+    if (msg.t === "hello" || msg.t === "list") { sendList(); return; }
+    if (msg.t === "show" && msg.id) {
+      const art = CD.S.articles.filter(function (a) { return a.id === msg.id; })[0];
+      if (art) castShow(art);
+      else CD.CH.publish(CD.CH.room() + "d", { t: "err", why: "这篇不在电脑上" });
+      return;
+    }
+    if (msg.t === "text" && msg.text) {
+      let art = CD.S.articles.filter(function (a) { return a.id === "art_cast"; })[0];
+      if (!art) {
+        art = { id: "art_cast", name: "手机投来的一段", subject: "其他", grade: "", textbook: "", fav: false, content: "" };
+        CD.S.articles.unshift(art);
+      }
+      art.content = String(msg.text).slice(0, 4000);
+      art.name = msg.title ? String(msg.title).slice(0, 24) : "手机投来的一段";
+      castShow(art);
+      return;
+    }
+    if (msg.t === "next") { CD.actions["recite-next"](); return; }
+    if (msg.t === "prev") { CD.actions["recite-prev"](); return; }
+    if (msg.t === "home") { CD._immersive = false; document.body.classList.remove("immersive"); CD.go("desktop"); return; }
+  }
+
+  function startReceive() {
+    stopReceive();
+    const room = CD.CH.room();
+    setState("connecting");
+    esIn = CD.CH.subscribe(room + "s", onPhoneMsg, setState);
+  }
+  function stopReceive() {
+    if (esIn) { try { esIn.close(); } catch (e) { } esIn = null; }
+    setState("off");
+  }
+  CD.castStop = stopReceive;
+  CD.castFeed = onPhoneMsg;   // 给测试用的注入口：模拟手机发来一条
+
+  /* ================= 视图：扫码投屏 ================= */
   CD.views.tuoping = function (root) {
+    const tab = CD.S.ui.castTab === "view" ? "view" : "push";
+    const room = CD.CH.room();
     const art = CD.activeArticle();
     const isFile = location.protocol === "file:";
+    const pushUrl = baseUrl() + "#push=" + room;
+    const on = !!esIn;
+
     root.innerHTML =
       '<div class="view-head">' +
       '<div><div class="view-title">' + CD.icon("i-link") + "扫码投屏</div>" +
-      '<div class="view-sub">手机扫一下，就在手机上打开同一篇课文，可以拿着走、可以让家长看。投屏到教室大屏还是用「全班带背 → 全屏」。</div></div>' +
+      '<div class="view-sub">手机扫一下就能把课文投到这台电脑上——不用连同一个 WiFi，办公室、走廊都能投。</div></div>' +
       '<div class="view-actions">' +
-      '<button class="btn" data-act="cast-preview">' + CD.icon("i-expand") + "预览手机端</button>" +
-      '<button class="btn primary" data-act="cast-download">' + CD.icon("i-download") + "下载二维码" + "</button>" +
+      '<button class="btn' + (on ? " primary" : "") + '" data-act="cast-toggle">' +
+      (on ? CD.icon("i-pause") + "停止接收" : CD.icon("i-play") + "开启接收") + "</button>" +
+      '<button class="btn" data-act="cast-newroom">' + CD.icon("i-restore") + "换房间号</button>" +
       "</div></div>" +
-      (isFile
-        ? '<div class="panel" style="border-color:#EBD6B6;background:#FDF6EA"><div class="panel-body" style="display:flex;gap:12px;align-items:flex-start">' +
-        '<span style="color:#A2712B;flex:0 0 auto">' + CD.icon("i-sparkle") + "</span>" +
-        '<div style="font-size:13px;line-height:1.8">现在这个文件是<b>双击本地打开的</b>，手机扫了打不开（手机的浏览器不认这个路径）。' +
-        "<br>两个办法：① 点「预览手机端」先在这台电脑上看看手机上是什么样；② 把这个 ClassDesk.html 传到 GitHub Pages（你已经有 <code>candy99nine.github.io</code>），再用网页上的地址生成二维码，手机就能扫开。</div></div></div>"
-        : "") +
-      '<div class="panel" style="margin-top:16px"><div class="panel-body">' +
-      '<div class="qr-wrap">' +
-      '  <div class="qr-box"><canvas id="qrCv"></canvas></div>' +
-      '  <div class="qr-side">' +
-      '    <div class="field"><label class="label">投送这篇</label>' +
-      '      <select class="select" id="castArt">' +
-      CD.S.articles.map(function (a) { return '<option value="' + a.id + '"' + (art && a.id === art.id ? " selected" : "") + ">" + CD.esc(a.name) + "</option>"; }).join("") +
-      "      </select></div>" +
-      '    <div class="field"><label class="label">链接</label>' +
-      '      <div class="row"><input class="input" id="castLink" readonly value="' + CD.esc(CD.castUrl(art)) + '" style="flex:1;min-width:200px">' +
-      '      <button class="btn" data-act="cast-copy">' + CD.icon("i-link") + "复制</button></div>" +
-      '      <div class="hint">链接里已经带着课文内容，手机上不用联网进后台，打开就能看。</div></div>' +
-      '    <div class="hint" id="castWarn"></div>' +
-      "  </div>" +
-      "</div></div></div>";
+      '<div class="tabs" style="margin-bottom:16px;width:fit-content">' +
+      '<button class="tab' + (tab === "push" ? " active" : "") + '" data-act="cast-tab" data-t="push">' + CD.icon("i-mic") + " 手机 → 电脑</button>" +
+      '<button class="tab' + (tab === "view" ? " active" : "") + '" data-act="cast-tab" data-t="view">' + CD.icon("i-bookopen") + " 电脑 → 手机</button>" +
+      "</div>" +
+      '<div id="castBody"></div>';
 
-    const cv = root.querySelector("#qrCv");
-    function paint() {
-      const a = CD.S.articles.filter(function (x) { return x.id === root.querySelector("#castArt").value; })[0] || art;
-      const url = CD.castUrl(a);
-      const ok = CD.drawQR(cv, url, 220);
-      const warn = root.querySelector("#castWarn");
-      root.querySelector("#castLink").value = url;
-      if (warn) {
-        warn.textContent = !ok ? "二维码画不出来（链接太长？换短一点的课文试试）"
-          : url.length > 2000 ? "链接有点长，个别手机扫起来费劲"
-            : "";
+    const body = root.querySelector("#castBody");
+
+    if (tab === "view") {
+      body.innerHTML =
+        (isFile ? '<div class="panel" style="border-color:#EBD6B6;background:#FDF6EA"><div class="panel-body" style="font-size:13px;line-height:1.8">' +
+          "这个文件是本地双击打开的，手机扫了打不开；要用这个方向，请用网页版（candy99nine.github.io/classdesk）。</div></div>" : "") +
+        '<div class="panel" style="margin-top:' + (isFile ? "16" : "0") + 'px"><div class="panel-body"><div class="qr-wrap">' +
+        '  <div class="qr-box"><canvas id="qrCv"></canvas></div>' +
+        '  <div class="qr-side">' +
+        '    <div class="field"><label class="label">投送这篇</label><select class="select" id="castArt">' +
+        CD.S.articles.map(function (a) { return '<option value="' + a.id + '"' + (art && a.id === art.id ? " selected" : "") + ">" + CD.esc(a.name) + "</option>"; }).join("") +
+        "    </select></div>" +
+        '    <div class="field"><label class="label">链接</label><div class="row">' +
+        '      <input class="input" id="castLink" readonly style="flex:1;min-width:200px">' +
+        '      <button class="btn" data-act="cast-copy">' + CD.icon("i-link") + "复制</button></div></div>" +
+        '    <div class="hint">链接里带着课文内容，手机上不用登录，打开就能看。</div>' +
+        "  </div></div></div></div>";
+      const cv = body.querySelector("#qrCv");
+      function paintQ() {
+        const id = body.querySelector("#castArt").value;
+        const a = CD.S.articles.filter(function (x) { return x.id === id; })[0] || art;
+        const url = CD.castUrl(a);
+        CD.drawQR(cv, url, 220);
+        body.querySelector("#castLink").value = url;
+        CD._castTarget = a;
       }
-      CD._castTarget = a;
+      paintQ();
+      body.querySelector("#castArt").addEventListener("change", paintQ);
+      return;
     }
-    paint();
-    const sel = root.querySelector("#castArt");
-    if (sel) sel.addEventListener("change", paint);
+
+    /* —— 手机 → 电脑 —— */
+    body.innerHTML =
+      '<div class="panel"><div class="panel-body">' +
+      '<div class="qr-wrap">' +
+      '  <div class="qr-box"><canvas id="pushCv"></canvas></div>' +
+      '  <div class="qr-side">' +
+      '    <div class="row" style="margin-bottom:12px"><span class="badge" id="castState">未开</span>' +
+      '      <span class="hint">房间号 <b style="letter-spacing:1px">' + CD.esc(room) + "</b></span></div>" +
+      '    <div class="hint" style="line-height:1.9;margin-bottom:12px">' +
+      "      ① 点右上角「开启接收」<br>" +
+      "      ② 手机扫这个码（微信/相机都行）<br>" +
+      "      ③ 手机上点一篇课文，这台电脑马上大字显示<br>" +
+      "      手机那个页面还能遥控上一句／下一句" +
+      "    </div>" +
+      '    <div class="row"><button class="btn sm" data-act="cast-copylink">' + CD.icon("i-link") + "复制手机地址</button>" +
+      '    <button class="btn sm ghost" data-act="cast-test">' + CD.icon("i-sparkle") + "发个测试" + "</button></div>" +
+      '    <div class="field" style="margin-top:12px"><label class="label">手机地址</label>' +
+      '      <input class="input" id="pushLink" readonly value="' + CD.esc(pushUrl) + '"></div>' +
+      (isFile ? '    <div class="hint" style="margin-top:8px;color:#B08A4E">现在是本地文件，手机扫了打不开；要用网页版（candy99nine.github.io/classdesk）才通。</div>' : "") +
+      "  </div></div>" +
+      "</div></div>" +
+      '<div class="panel" style="margin-top:16px"><div class="panel-head"><div class="panel-title">' + CD.icon("i-bookopen") + "手机会看到这些课文</div>" +
+      '<span class="hint">' + CD.S.articles.length + " 篇（最多带 40 篇过去）</span></div>" +
+      '<div class="panel-body" style="max-height:34vh;overflow:auto">' +
+      (CD.S.articles.length
+        ? '<div class="chips">' + CD.S.articles.slice(0, 40).map(function (a) {
+          return '<button class="chip" data-act="cast-pick-mine" data-id="' + a.id + '">' + CD.esc(a.name) + "</button>";
+        }).join("") + "</div>"
+        : '<div class="empty">还没有课文</div>') +
+      "</div></div>";
+
+    CD.drawQR(body.querySelector("#pushCv"), pushUrl, 220);
+    setState(castState);
   };
 
-  CD.actions["cast-copy"] = function () {
-    const inp = CD.$("#castLink");
-    if (!inp) return;
-    inp.removeAttribute("readonly");
-    inp.select();
-    try {
-      document.execCommand("copy");
-      CD.toast("链接复制好了", "ok");
-    } catch (e) {
-      CD.toast("复制不了，手动选中吧", "warn");
+  CD.actions["cast-tab"] = function (el) {
+    CD.S.ui.castTab = el.getAttribute("data-t");
+    CD.save();
+    CD.render();
+  };
+  CD.actions["cast-toggle"] = function () {
+    if (esIn) { stopReceive(); CD.toast("接收停了", "ok"); }
+    else {
+      if (location.protocol === "file:") {
+        CD.toast("本地文件也能试，但手机要用网页地址才扫得开", "warn", 4000);
+      }
+      startReceive();
+      CD.toast("开着接收了，等手机扫", "ok");
     }
+    CD.render();
+  };
+  CD.actions["cast-newroom"] = function () {
+    stopReceive();
+    CD.CH.newRoom();
+    CD.render();
+    CD.toast("换了个新的房间号", "ok");
+  };
+  CD.actions["cast-copylink"] = function () {
+    const inp = document.getElementById("pushLink");
+    if (!inp) return;
+    inp.removeAttribute("readonly"); inp.select();
+    try { document.execCommand("copy"); CD.toast("手机地址复制好了", "ok"); } catch (e) { CD.toast("复制不了，手动选一下", "warn"); }
     inp.setAttribute("readonly", "readonly");
   };
-
+  CD.actions["cast-test"] = function () {
+    sendList();
+    CD.toast("已经推了一次课文列表（手机那边刷新就能看到）", "ok");
+  };
+  CD.actions["cast-pick-mine"] = function (el) {
+    const id = el.getAttribute("data-id");
+    const art = CD.S.articles.filter(function (a) { return a.id === id; })[0];
+    if (art) castShow(art);
+  };
+  CD.actions["cast-copy"] = function () {
+    const inp = document.getElementById("castLink");
+    if (!inp) return;
+    inp.removeAttribute("readonly"); inp.select();
+    try { document.execCommand("copy"); CD.toast("链接复制好了", "ok"); } catch (e) { }
+    inp.setAttribute("readonly", "readonly");
+  };
   CD.actions["cast-preview"] = function () {
     const a = CD._castTarget || CD.activeArticle();
     window.open(CD.castUrl(a), "_blank", "noopener");
   };
-
   CD.actions["cast-download"] = function () {
-    const cv = CD.$("#qrCv");
+    const cv = document.getElementById("qrCv");
     if (!cv) return;
     cv.toBlob(function (blob) {
       if (!blob) { CD.toast("下载失败", "err"); return; }
@@ -5489,55 +5757,130 @@ CD.validatePackage = function (obj) {
     }, "image/png");
   };
 
-  /* ---------------- 手机端：只读大字阅读 ---------------- */
-  CD.renderCast = function (data) {
+  /* ================= 手机端页面（#push=房间号） ================= */
+  CD.renderPush = function (room) {
     const app = document.getElementById("shell");
     const splash = document.getElementById("splash");
     if (splash) splash.classList.add("off");
     document.body.classList.add("immersive");
-    const list = CD.splitSentences(data.c);
-    let idx = 0, size = 34, timer = null;
+    let esM = null, list = [], state = "wait";
 
     app.innerHTML =
-      '<main id="stage" style="padding:0"><div class="view" style="height:100vh;display:flex;flex-direction:column">' +
-      '<div class="rv" style="height:100vh;gap:0">' +
-      '  <div class="rv-stage" style="border-radius:0;border:0;flex:1">' +
-      '    <div class="rv-head"><span class="tname">' + CD.esc(data.n || "投屏") + '</span><span id="cPos"></span></div>' +
-      '    <div class="rv-body"><div class="rv-line" id="cLine">' + CD.esc(list[0] || "（空）") + "</div></div>" +
-      '    <div class="rv-hint">手机投屏 · 可翻句</div>' +
+      '<main id="stage" style="padding:14px;min-height:100vh"><div class="view" style="max-width:520px;margin:0 auto">' +
+      '<div class="panel"><div class="panel-body">' +
+      '  <div class="row between"><div><div style="font-size:18px;font-weight:700">投到教室电脑</div>' +
+      '  <div class="hint">房间 <b>' + CD.esc(room) + "</b></div></div>" +
+      '  <span class="badge" id="mState">等电脑…</span></div>' +
+      '  <div class="row" style="margin-top:14px;gap:8px">' +
+      '    <button class="btn sm" data-m="prev">' + CD.icon("i-prev") + "上一句</button>" +
+      '    <button class="btn sm" data-m="next">下一句</button>' +
+      '    <button class="btn sm ghost" data-m="home">回桌面</button>' +
       "  </div>" +
-      '  <div class="rv-ctrl" style="opacity:1;position:static;transform:none;border-radius:0;border-left:0;border-right:0;border-bottom:0;justify-content:center">' +
-      '    <button class="btn sm" data-cast="prev">' + CD.icon("i-prev") + "上一句</button>" +
-      '    <button class="btn sm primary" data-cast="play">' + CD.icon("i-play") + "自动</button>" +
-      '    <button class="btn sm" data-cast="next">下一句' + CD.icon("i-next") + "</button>" +
-      '    <button class="btn sm" data-cast="size">A+</button>' +
-      "  </div>" +
+      "</div></div>" +
+      '<div class="panel" style="margin-top:12px"><div class="panel-head"><div class="panel-title">' + CD.icon("i-bookopen") + '选一篇投上去</div></div>' +
+      '<div class="panel-body" id="mList"><div class="empty">等电脑把课文发过来…</div></div></div>' +
+      '<div class="panel" style="margin-top:12px"><div class="panel-head"><div class="panel-title">' + CD.icon("i-edit") + "或者贴一段字</div></div>" +
+      '<div class="panel-body">' +
+      '  <textarea class="textarea" id="mText" placeholder="贴一段要显示的字（约 1300 字以内）" style="min-height:110px"></textarea>' +
+      '  <div class="row" style="margin-top:10px"><button class="btn primary" data-m="send">' + CD.icon("i-upload") + "发到电脑</button>" +
+      '  <span class="hint" id="mTip"></span></div>' +
+      "</div></div></div></main>";
+
+    const listBox = document.getElementById("mList");
+    const stEl = document.getElementById("mState");
+
+    function setM(s) { state = s; if (stEl) stEl.textContent = s === "on" ? "电脑在线" : s === "wait" ? "等电脑…" : "连接中…"; }
+
+    function paintList() {
+      if (!listBox) return;
+      if (!list.length) { listBox.innerHTML = '<div class="empty">等电脑把课文发过来…</div>'; return; }
+      listBox.innerHTML = '<div style="display:flex;flex-direction:column;gap:8px">' +
+        list.map(function (a) {
+          return '<button class="pkg" data-show="' + CD.esc(a.id) + '" style="text-align:left;width:100%">' +
+            '<div class="pkg-ico">' + CD.icon("i-bookopen") + "</div>" +
+            '<div style="flex:1;min-width:0"><div class="pkg-name">' + CD.esc(a.name) + "</div>" +
+            '<div class="pkg-meta">' + CD.esc(a.sub || "") + (a.n ? " · " + a.n + " 句" : "") + "</div></div>" +
+            '<span class="badge">投</span></button>';
+        }).join("") + "</div>";
+    }
+
+    function send(obj) { return CD.CH.publish(room + "s", obj); }
+
+    esM = CD.CH.subscribe(room + "d", function (msg) {
+      if (msg && msg.t === "list" && Array.isArray(msg.items)) { list = msg.items; paintList(); setM("on"); }
+    }, function (s) { setM(s === "open" ? "on" : s === "unsupported" ? "unsupported" : "wait"); });
+
+    send({ t: "hello" });
+
+    app.addEventListener("click", function (ev) {
+      const showBtn = ev.target.closest("[data-show]");
+      if (showBtn) {
+        const id = showBtn.getAttribute("data-show");
+        send({ t: "show", id: id });
+        if (stEl) stEl.textContent = "已投上去";
+        return;
+      }
+      const m = ev.target.closest("[data-m]");
+      if (!m) return;
+      const k = m.getAttribute("data-m");
+      if (k === "prev" || k === "next" || k === "home") send({ t: k });
+      if (k === "send") {
+        const ta = document.getElementById("mText");
+        const v = (ta && ta.value || "").trim();
+        if (!v) { if (stEl) stEl.textContent = "先写点什么"; return; }
+        if (v.length > 1300) {
+          if (stEl) stEl.textContent = "太长了（约 1300 字封顶），建议投课文";
+          return;
+        }
+        send({ t: "text", text: v });
+        if (stEl) stEl.textContent = "已发到电脑";
+      }
+    });
+
+    window.addEventListener("beforeunload", function () { if (esM) try { esM.close(); } catch (e) { } });
+  };
+  /* ================= 手机端：只读大字页（#cast=） ================= */
+  CD.renderCast = function (cast) {
+    const app = document.getElementById("shell");
+    if (!app) return;
+    document.body.classList.add("immersive");
+    const text = String(cast.c || "");
+    const lines = CD.splitSentences(text);
+    let i = 0;
+
+    app.innerHTML =
+      '<main id="stage" style="padding:18px"><div class="view" style="max-width:760px;margin:0 auto">' +
+      '<div class="row between" style="margin-bottom:10px"><div class="hint">' + CD.esc(cast.n || "投屏内容") + "</div>" +
+      '<div class="hint" id="castPos">1 / ' + Math.max(1, lines.length) + "</div></div>" +
+      '<div id="cLine" style="min-height:56vh;display:flex;align-items:center;justify-content:center;text-align:center;' +
+      'font-size:30px;line-height:1.85;font-weight:700;letter-spacing:.5px;padding:10px 4px"></div>' +
+      '<div class="row" style="margin-top:16px;gap:10px">' +
+      '<button class="btn" id="castPrev" data-cast="prev">上一句</button>' +
+      '<button class="btn primary" id="castNext" data-cast="next">下一句</button>' +
+      '<button class="btn" id="castBig" data-cast="big">字大点</button>' +
       "</div></div></main>";
 
     function paint() {
-      const l = document.getElementById("cLine");
-      const p = document.getElementById("cPos");
-      if (l) { l.textContent = list[idx] || "（空）"; l.style.fontSize = size + "px"; }
-      if (p) p.textContent = (idx + 1) + " / " + list.length;
+      const st = document.getElementById("cLine");
+      const pos = document.getElementById("castPos");
+      if (st) st.textContent = lines[i] || text.slice(0, 200);
+      if (pos) pos.textContent = (i + 1) + " / " + Math.max(1, lines.length);
     }
+    function go(d) { i = Math.max(0, Math.min(lines.length - 1, i + d)); paint(); }
     paint();
-    document.body.addEventListener("click", function (e) {
-      const b = e.target.closest("[data-cast]");
-      if (!b) return;
-      const k = b.getAttribute("data-cast");
-      if (k === "prev") { idx = Math.max(0, idx - 1); paint(); }
-      if (k === "next") { idx = Math.min(list.length - 1, idx + 1); paint(); }
-      if (k === "size") { size = size >= 64 ? 26 : size + 6; paint(); }
-      if (k === "play") {
-        if (timer) { clearInterval(timer); timer = null; b.innerHTML = CD.icon("i-play") + "自动"; }
-        else {
-          b.innerHTML = CD.icon("i-pause") + "停";
-          timer = setInterval(function () {
-            if (idx >= list.length - 1) { clearInterval(timer); timer = null; return; }
-            idx++; paint();
-          }, 7000);
-        }
-      }
+    const prev = document.getElementById("castPrev"), next = document.getElementById("castNext");
+    if (prev) prev.addEventListener("click", function () { go(-1); });
+    if (next) next.addEventListener("click", function () { go(1); });
+    const stage = document.getElementById("cLine");
+    if (stage) stage.addEventListener("click", function () { go(1); });
+    const big = document.getElementById("castBig");
+    const SIZES = [30, 38, 46, 56];
+    let si = 0;
+    if (big) big.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      si = (si + 1) % SIZES.length;
+      if (stage) stage.style.fontSize = SIZES[si] + "px";
+      big.textContent = SIZES[si] >= 46 ? "再大点" : "字大点";
     });
   };
 })();
@@ -5555,7 +5898,7 @@ CD.validatePackage = function (obj) {
     },
     {
       sel: '[data-nav="n_checkin"]', view: "checkin", title: "早读打卡",
-      text: "点名字就打卡，已经打的会显示几点；还能抽一个没打的、一键生成截图发家长群。"
+      text: "点名字就打卡，已经打的会显示几点；还能抽一个没打的，也能一键生成截图。"
     },
     {
       sel: '[data-nav="n_recite"]', view: "recite", title: "全班带背",
@@ -5882,6 +6225,16 @@ CD.validatePackage = function (obj) {
       CD.S = CD.defaultState();
     }
     CD.applyTheme();
+
+    // 手机扫了「推送」二维码：直接进手机端页面
+    let pushRoom = null;
+    try { pushRoom = CD.parsePush && CD.parsePush(); } catch (e) { pushRoom = null; }
+    if (pushRoom && CD.renderPush) {
+      const spP = CD.$("#splash");
+      if (spP) spP.classList.add("off");
+      CD.renderPush(pushRoom);
+      return;
+    }
 
     // 扫码投屏：链接里带着课文，直接进只读大字页
     let cast = null;
