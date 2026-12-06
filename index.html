@@ -265,10 +265,10 @@ svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .card-head{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex:0 0 auto}
 .card-ico{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent-deep);flex:0 0 auto}
 .card-ico svg{width:14px;height:14px}
-.card-title{font-size:13.5px;font-weight:700;letter-spacing:.2px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card-title{font-size:calc(13.5px * var(--cf,1));font-weight:700;letter-spacing:.2px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .card-tools{display:flex;gap:2px;opacity:0;transition:opacity .16s}
 .card:hover .card-tools{opacity:1}
-.card-body{flex:1;min-height:0;overflow:auto;font-size:13px;color:var(--ink-2)}
+.card-body{flex:1;min-height:0;overflow:auto;font-size:calc(13px * var(--cf,1));color:var(--ink-2)}
 .card-body::-webkit-scrollbar{width:8px}
 .card-foot{flex:0 0 auto;padding-top:10px;display:flex;gap:8px;flex-wrap:wrap}
 .resize-handle{
@@ -279,13 +279,13 @@ svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .card:hover .resize-handle{opacity:.65}
 .card-textarea{
   width:100%;height:100%;min-height:60px;resize:none;border:0;background:transparent;
-  outline:none;line-height:1.85;font-size:13.5px;color:var(--ink);
+  outline:none;line-height:1.85;font-size:calc(13.5px * var(--cf,1));color:var(--ink);
 }
 .card-img{width:100%;height:100%;object-fit:cover;border-radius:var(--r-md);background:var(--paper-dim)}
 .card-drop{
   display:grid;place-items:center;height:100%;min-height:70px;
   border:1.5px dashed var(--line-2);border-radius:var(--r-md);
-  color:var(--ink-3);font-size:12px;text-align:center;gap:6px;cursor:pointer;
+  color:var(--ink-3);font-size:calc(12px * var(--cf,1));text-align:center;gap:6px;cursor:pointer;
   transition:border-color .16s,background .16s;
 }
 .card-drop:hover{border-color:var(--accent);background:var(--paper-soft);color:var(--accent-deep)}
@@ -298,6 +298,26 @@ svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 }
 .add-card-tile:hover{border-color:var(--accent);color:var(--accent-deep);background:rgba(255,255,255,.7)}
 .add-card-tile svg{width:22px;height:22px}
+
+/* 卡片内零碎小字跟着字号一起缩放 */
+.card-body .badge{font-size:calc(11px * var(--cf,1))}
+.card-body .muted{font-size:calc(12px * var(--cf,1))}
+.card-body table.sheet{font-size:calc(11.5px * var(--cf,1))}
+.card-body table.sheet th{font-size:calc(10.5px * var(--cf,1))}
+
+/* 首页 · 卡片字号调节 */
+.cf-step{display:flex;align-items:center;gap:2px;padding:3px;border-radius:11px;background:var(--paper-dim);border:1px solid var(--line-2)}
+.cf-step button{
+  width:30px;height:28px;border:0;background:transparent;border-radius:8px;cursor:pointer;
+  font-family:inherit;font-size:12.5px;font-weight:700;color:var(--ink-2);line-height:1;
+  transition:background .16s,color .16s;
+}
+.cf-step button:hover{background:#fff;color:var(--accent-deep)}
+.cf-step .cf-val{
+  min-width:44px;text-align:center;font-size:12px;font-weight:600;color:var(--ink-2);
+  cursor:pointer;user-select:none;
+}
+.cf-step .cf-val:hover{color:var(--accent-deep)}
 
 /* ---------- 表单 ---------- */
 .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
@@ -341,6 +361,31 @@ svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .badge.warn{background:#FBEEDC;color:#A2712B}
 .badge.mute{background:var(--paper-dim);color:var(--ink-3)}
 
+/* ---------- 教材资源：三层折叠（单元 → 课 → 单词/句子） ---------- */
+.tb-tree{display:flex;flex-direction:column}
+.tb-row{
+  display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;border-radius:10px;
+  text-align:left;cursor:pointer;transition:background .16s,color .16s;
+}
+.tb-row:hover{background:var(--paper-dim)}
+.tb-row .chev{width:12px;height:12px;flex:0 0 auto;opacity:.45;transform:rotate(90deg);transition:transform .18s}
+.tb-row.closed .chev{transform:rotate(0deg)}
+.tb-row.closed{padding-bottom:8px}
+.tb-row .tb-name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-row .tb-meta{flex:0 0 auto;font-size:11px;color:var(--ink-3);font-weight:500}
+.tb-row.lv1{font-size:13.5px;font-weight:700;color:var(--accent-deep);padding:9px 10px}
+.tb-row.lv2{font-size:13px;font-weight:600;color:var(--ink);padding-left:12px}
+.tb-row.lv2 .tb-meta{font-weight:500}
+.tb-kids{padding-left:10px;margin-left:14px;border-left:1px dashed var(--line-2)}
+.tb-kids[hidden]{display:none}
+.tb-leaf{padding:2px 6px 12px 16px}
+.tb-sub{font-size:10.5px;letter-spacing:1.2px;color:var(--ink-3);margin:9px 0 6px}
+.tb-sub.one{margin-top:2px}
+.tb-sent{margin:0;padding-left:20px;font-size:12.5px;line-height:1.95;color:var(--ink-2)}
+.tb-sent li{margin:0 0 2px}
+.tb-sent li::marker{color:var(--ink-3);font-size:11px}
+.tb-empty{font-size:12px;color:var(--ink-3);padding:2px 0 4px}
+
 /* ---------- 表格 ---------- */
 .table-wrap{border-radius:var(--r-md);border:1px solid var(--line);overflow:auto;background:#fff}
 table.sheet{width:100%;border-collapse:collapse;font-size:13px}
@@ -357,6 +402,21 @@ table.sheet td input:focus{background:var(--accent-soft);border-radius:6px}
 }
 .empty svg{width:34px;height:34px;opacity:.5}
 .empty b{color:var(--ink-2);font-size:13.5px}
+
+/* ---------- 批量选课文：全选条 ---------- */
+.tb-pick-bar{
+  position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;
+  margin:0 -22px 12px;padding:11px 22px;
+  background:var(--paper-dim);border-bottom:1px solid var(--line);
+}
+.tb-pick-bar .tb-pick-cnt{margin-left:auto;font-size:12px;color:var(--ink-3);font-weight:600}
+.tb-pick-unit{display:flex;align-items:center;gap:8px;margin:12px 0 6px;cursor:pointer;user-select:none;border-radius:9px;padding:2px 6px 2px 2px;transition:background .16s}
+.tb-pick-unit:hover{background:var(--paper-soft)}
+.tb-pick-unit .chev{width:12px;height:12px;flex:0 0 auto;opacity:.5;transform:rotate(90deg);transition:transform .18s}
+.tb-pick-unit.closed .chev{transform:rotate(0deg)}
+.tb-pick-unit .tb-pick-uname{font-weight:700;font-size:13px;color:var(--accent-deep)}
+.tb-pick-unit .tb-pick-ucnt{font-size:11.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.tb-pick-kids.hide{display:none}
 
 /* ---------- 弹窗 ---------- */
 .mask{
@@ -601,6 +661,21 @@ body[data-theme="mint"]{--accent:#8FBFA8;--accent-deep:#5F9579;--accent-soft:#E0
 .chip-stu.pop{animation:chipPop .35s cubic-bezier(.2,.9,.3,1.3)}
 @keyframes chipPop{0%{transform:scale(.86)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
 .ck-empty{color:var(--ink-3);font-size:12.5px;padding:8px 0}
+/* v2.3 存档：备注标签 + 明细里可点切换的名字 */
+.ck-note{display:inline-flex;align-items:center;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:11px;font-weight:700;background:var(--accent-soft);color:var(--accent-deep);padding:2px 8px;border-radius:7px;margin-left:6px;vertical-align:middle}
+.ck-hint{font-size:12.5px;color:var(--ink-3);line-height:1.7;margin-bottom:12px}
+.ck-hint b{color:var(--accent-deep)}
+.ck-edit-hint{font-size:12px;color:var(--accent-deep);background:var(--accent-soft);border:1px solid var(--line);
+  border-radius:10px;padding:8px 12px;margin-bottom:14px;line-height:1.6}
+.chip-stu.ck-edit{cursor:pointer;transition:transform .12s,box-shadow .16s,background .16s,border-color .16s}
+.chip-stu.ck-edit:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(84,99,86,.14);border-color:var(--accent)}
+.chip-stu.ck-edit:active{transform:scale(.96)}
+.chip-stu.ck-edit::after{content:"↔";font-size:11px;opacity:.55;margin-left:2px}
+.ck-detail-title{font-size:15px;font-weight:700;margin-bottom:4px}
+.ck-detail-meta{font-size:12px;color:var(--ink-3);margin-bottom:14px;line-height:1.7}
+.ck-detail-sec{margin-bottom:14px}
+.ck-detail-sec h4{font-size:12.5px;color:var(--ink-2);margin-bottom:8px}
 
 /* ---------- 带背 / 个人背 公共舞台 ---------- */
 .rv{display:flex;flex-direction:column;gap:12px;min-height:0}
@@ -639,6 +714,13 @@ body[data-theme="mint"]{--accent:#8FBFA8;--accent-deep:#5F9579;--accent-soft:#E0
   transition:font-size .16s,letter-spacing .16s;
 }
 .rv-line.miss{color:var(--ink)}
+/* 一段一段时：照课本排版——靠左、首行缩进 2 字、行距松一点 */
+.rv-line.para{
+  text-align:left;text-indent:2em;max-width:min(22em,100%);
+  line-height:1.95;letter-spacing:1px;padding:0 6px;
+}
+/* 全屏时底部工具条是浮起来的，给文字留出位置，别被压住 */
+body.immersive .rv-body{padding-bottom:150px}
 .rv-line .mk-miss{
   color:#C0504A;background:#FCEDEB;border-radius:4px;
   text-decoration:underline wavy #DDA8A2;
@@ -654,6 +736,9 @@ body[data-theme="mint"]{--accent:#8FBFA8;--accent-deep:#5F9579;--accent-soft:#E0
 .rv-ctrl .keys{margin-left:auto;font-size:11px;color:var(--ink-3);letter-spacing:.4px}
 .rv-ctrl input[type=range]{width:110px;accent-color:var(--accent-deep)}
 .rv-ctrl .on{background:var(--accent-soft);border-color:rgba(143,174,150,.6);color:var(--accent-deep)}
+/* 带背时「换一篇」下拉：跟旁边的按钮一个尺寸 */
+.rv-pick{height:32px;max-width:200px;font-size:12.5px;padding:0 28px 0 10px;border-radius:10px}
+body.immersive .rv-pick{height:34px;max-width:220px}
 .rv-score{
   font-family:var(--font-num);font-size:15px;font-weight:700;color:var(--accent-deep);
   min-width:64px;text-align:center;
@@ -677,6 +762,14 @@ body.immersive .rv-ctrl{
 }
 body.immersive .rv:hover .rv-ctrl,
 body.immersive .rv-ctrl:hover{opacity:1;pointer-events:auto}
+/* 一体机没有鼠标悬停：全屏时底部工具条常亮，别让它躲起来 */
+body.immersive .rv-ctrl{opacity:1;pointer-events:auto}
+.rv-exit-in{
+  height:34px;padding:0 16px;font-weight:700;letter-spacing:.5px;
+  margin-left:auto;
+  box-shadow:0 6px 18px rgba(95,133,112,.34);
+}
+.rv-exit-in svg{width:13px;height:13px}
 .rv-exit{
   position:fixed;right:18px;top:16px;z-index:70;
   opacity:0;transition:opacity .3s;
@@ -1329,7 +1422,6 @@ CD.tableToNames = function (table) { return CD.rowsToNames(table); };
 CD.DEFAULT_APPS = [
   { id: "app_checkin", name: "早读打卡", icon: "i-check", cat: "早读", url: "https://candy99nine.github.io/classname/", desc: "班级早读 / 背诵打卡，名单管理", open: "iframe", inNav: true, onDesk: false },
   { id: "app_dictation", name: "抓娃娃听写", icon: "i-game", cat: "课堂", url: "https://candy99nine.github.io/catch-doll-dictation/", desc: "单词听写小游戏，抓娃娃主题", open: "iframe", inNav: false, onDesk: true },
-  { id: "app_teacher", name: "教师工作台", icon: "i-grid", cat: "工具", url: "https://candy99nine.github.io/teachermate/", desc: "备课、学情、班级、德育入口", open: "tab", inNav: false, onDesk: true },
   { id: "app_mario", name: "单词闯关·马里奥", icon: "i-game", cat: "小游戏", url: "https://candy99nine.github.io/mariowords", desc: "她上线过的单词闯关游戏", open: "tab", inNav: false, onDesk: true },
 
 ];
@@ -1452,6 +1544,8 @@ CD.defaultState = function () {
     school: { className: "三年级（2）班", teacher: "" },
     theme: { name: "sage", wallpaper: "", density: "normal" },
     cards: JSON.parse(JSON.stringify(CD.DEFAULT_CARDS)),
+    cardMem: {},       // 每种卡片最后一次的内容，删了卡片也能带回来
+    cardHist: {},      // 每种卡片的内容历史（改一次存一版），可看/可恢复/可改/可删
     earlyRead: {
       title: "今日早读任务",
       text: "① 齐读《静夜思》三遍，注意“疑是地上霜”的停顿。\n② 英语 Unit 1 单词跟读：hello / hi / good morning。\n③ 领读员：王小明。",
@@ -1484,7 +1578,7 @@ CD.defaultState = function () {
     nav: JSON.parse(JSON.stringify(CD.DEFAULT_NAV)),
     timetable: JSON.parse(JSON.stringify(CD.DEFAULT_TIMETABLE)),
     duty: JSON.parse(JSON.stringify(CD.DEFAULT_DUTY)),
-    ui: { view: "desktop", tpl: "tpl_zaodu", gamesTab: "wheel", railMini: false, closedGroups: {} },
+    ui: { view: "desktop", tpl: "tpl_zaodu", gamesTab: "wheel", railMini: false, closedGroups: {}, cardFont: 1 },
     backups: []
   };
 };
@@ -1504,6 +1598,8 @@ CD.migrate = function (s) {
   if (!s.earlyRead) s.earlyRead = def.earlyRead;
   if (!s.textbook.packages || !s.textbook.packages.length) s.textbook = def.textbook;
   if (!s.ui) s.ui = def.ui;
+  if (!s.cardMem || typeof s.cardMem !== "object") s.cardMem = {};
+  if (!s.cardHist || typeof s.cardHist !== "object") s.cardHist = {};
   if (!s.checkin || typeof s.checkin !== "object") s.checkin = { date: "", passed: {} };
   if (!s.checkin.passed) s.checkin.passed = {};
   if (!Array.isArray(s.checkinHistory)) s.checkinHistory = [];
@@ -1550,13 +1646,21 @@ CD.migrate = function (s) {
       });
     })();
     if (!s.ui.closedGroups || typeof s.ui.closedGroups !== "object") s.ui.closedGroups = {};
+    if (s.ui.cardFont == null) s.ui.cardFont = 1;
     if (!s.ui.appTab) s.ui.appTab = "apps";
     // 微信聊天从默认应用里去掉（老存档也清）
     s.apps = (s.apps || []).filter(function (a) { return !(a.url && /wechatpage/i.test(a.url)); });
     // 讲座前收一收：去掉登分助手、派大星连词成句（这两个是她后来说不要的）
     s.apps = (s.apps || []).filter(function (a) {
-      return !(a.url && (/gradev2/i.test(a.url) || /spongebobEnglish/i.test(a.url)));
+      return !(a.url && (/gradev2/i.test(a.url) || /spongebobEnglish/i.test(a.url) || /teachermate/i.test(a.url)));
     });
+    // 「教师工作台」这个入口不要了（应用中心里的那张卡，桌面上摆着的同名卡片一起清）
+    s.apps = (s.apps || []).filter(function (a) { return a.id !== "app_teacher"; });
+    if (Array.isArray(s.cards)) {
+      s.cards = s.cards.filter(function (c) {
+        return !(c && c.type === "app" && c.data && c.data.appId === "app_teacher");
+      });
+    }
     // 补上她上线过的两个小游戏
     [
       { id: "app_mario", name: "单词闯关·马里奥", icon: "i-game", cat: "小游戏", url: "https://candy99nine.github.io/mariowords", desc: "她上线过的单词闯关游戏", open: "tab", inNav: false, onDesk: true },
@@ -1810,15 +1914,27 @@ CD.validatePackage = function (obj) {
   CD.toast = function (msg, type, ms) {
     const root = $("#toastRoot");
     if (!root) return;
-    const el = document.createElement("div");
-    el.className = "toast " + (type || "");
-    el.textContent = msg;
-    root.appendChild(el);
-    setTimeout(function () {
+    /* v2.5：同样的提示只留一条，连点时重新计时，不堆叠 */
+    let el = null;
+    for (let i = 0; i < root.children.length; i++) {
+      if (root.children[i].textContent === msg) { el = root.children[i]; break; }
+    }
+    if (el) {
+      clearTimeout(el._hideT); clearTimeout(el._rmT);
+      el.style.transition = "none";
+      el.style.opacity = "1";
+      el.style.transform = "none";
+    } else {
+      el = document.createElement("div");
+      el.className = "toast " + (type || "");
+      el.textContent = msg;
+      root.appendChild(el);
+    }
+    el._hideT = setTimeout(function () {
       el.style.transition = "opacity .25s,transform .25s";
       el.style.opacity = "0";
       el.style.transform = "translateY(8px)";
-      setTimeout(function () { el.remove(); }, 260);
+      el._rmT = setTimeout(function () { el.remove(); }, 260);
     }, ms || 2200);
   };
 
@@ -1948,6 +2064,9 @@ CD.validatePackage = function (obj) {
     document.body.setAttribute("data-theme", t.name || "sage");
     document.body.setAttribute("data-density", t.density || "normal");
     document.body.setAttribute("data-mode", t.mode === "board" ? "board" : "light");
+    // 卡片字号（0.8 ~ 1.8 倍），只影响卡片里的文字
+    const cf = (CD.S.ui && CD.S.ui.cardFont) || 1;
+    document.body.style.setProperty("--cf", String(cf));
     if (t.wallpaper) {
       document.body.setAttribute("data-wall", "1");
       document.body.style.setProperty("--wall-img", 'url("' + t.wallpaper + '")');
@@ -2227,6 +2346,11 @@ CD.validatePackage = function (obj) {
       '  <div><div class="view-title">' + CD.icon("i-home") + CD.esc(greeting()) + "，今天读点什么？</div>" +
       '  <div class="view-sub">' + CD.esc(S.school.className) + " · " + CD.dateLabel() + " · 桌面上的卡片可以拖动排序、右下角拉动改大小</div></div>" +
       '  <div class="view-actions">' +
+      '    <div class="cf-step" title="调卡片里的字号；点中间的数字回到 100%">' +
+      '      <button data-act="cf-minus" title="小一号">A−</button>' +
+      '      <span class="cf-val" data-act="cf-reset" title="回到 100%">' + Math.round((S.ui.cardFont || 1) * 100) + "%</span>" +
+      '      <button data-act="cf-plus" title="大一号">A+</button>' +
+      "    </div>" +
       '    <button class="btn primary" data-act="go" data-view="checkin">' + CD.icon("i-check") + "去打卡</button>" +
       '    <button class="btn soft" data-act="go" data-view="recite">' + CD.icon("i-bookopen") + "全班带背</button>" +
       '    <button class="btn" data-act="card-add">' + CD.icon("i-plus") + "加卡片</button>" +
@@ -2263,6 +2387,9 @@ CD.validatePackage = function (obj) {
       '<span class="card-ico">' + CD.icon(card.icon || t.icon) + "</span>" +
       '<span class="card-title">' + CD.esc(card.title || t.label) + "</span>" +
       '<span class="card-tools">' +
+      (typeof (card.data && card.data.text) === "string"
+        ? '<button class="icon-btn sm" data-act="card-hist" title="历史记录">' + CD.icon("i-clock") + "</button>"
+        : "") +
       '<button class="icon-btn sm" data-act="card-edit" title="编辑">' + CD.icon("i-edit") + "</button>" +
       '<button class="icon-btn sm danger" data-act="card-del" title="删除">' + CD.icon("i-trash") + "</button>" +
       "</span></div>" +
@@ -2273,6 +2400,15 @@ CD.validatePackage = function (obj) {
     body.innerHTML = renderBody(card);
     afterRender(card, body);
     bindResize(el, card, boxOf());
+    // 双击卡片直接改字（早读任务 / 通知 / 每日一句都行）
+    el.addEventListener("dblclick", function (e) {
+      if (e.target.closest("button,textarea,input,select,a,[data-act]")) return;
+      if (card.type === "image") return;
+      if (card.type === "task" && card.data && card.data.mode === "image") return;
+      if (typeof (card.data && card.data.text) !== "string") return;
+      e.preventDefault();
+      editCardText(card);
+    });
     return el;
   }
 
@@ -2307,7 +2443,7 @@ CD.validatePackage = function (obj) {
       case "duty":
         return renderDutyMini();
       case "quote":
-        return '<div style="height:100%;display:grid;place-items:center;text-align:center;font-size:15px;line-height:1.9;color:var(--ink);letter-spacing:1px;font-weight:600">' +
+        return '<div style="height:100%;display:grid;place-items:center;text-align:center;font-size:1.16em;line-height:1.9;color:var(--ink);letter-spacing:1px;font-weight:600">' +
           CD.esc(d.text || "读书百遍，其义自见。") + "</div>";
       case "image":
         return d.imageId
@@ -2318,7 +2454,7 @@ CD.validatePackage = function (obj) {
         if (!app) return '<div class="empty"><b>这个应用被删掉了</b></div>';
         return '<div style="height:100%;display:flex;flex-direction:column;gap:8px">' +
           '<div class="app-ico">' + CD.icon(app.icon) + "</div>" +
-          '<div style="font-size:13px;color:var(--ink-3);line-height:1.5">' + CD.esc(app.desc || app.url) + "</div>" +
+          '<div style="font-size:1em;color:var(--ink-3);line-height:1.5">' + CD.esc(app.desc || app.url) + "</div>" +
           '<button class="btn sm primary" style="margin-top:auto" data-act="open-app" data-app="' + app.id + '">打开</button></div>';
       }
       default:
@@ -2340,6 +2476,13 @@ CD.validatePackage = function (obj) {
         card.data = card.data || {};
         card.data.text = ta.value;
         if (card.type === "task") CD.S.earlyRead.text = ta.value;
+        rememberCard(card);
+        // 停手 1.4 秒存一版历史，打字过程中不乱存
+        clearTimeout(ta._histT);
+        ta._histT = setTimeout(function () {
+          histPush(card.type, card.data.text || "");
+          CD.saveSoon();
+        }, 1400);
         CD.saveSoon();
       });
       ta.addEventListener("mousedown", function (e) { e.stopPropagation(); });
@@ -2361,7 +2504,7 @@ CD.validatePackage = function (obj) {
 
   function renderTimetableMini() {
     const t = CD.S.timetable;
-    let h = '<div style="overflow:auto;height:100%"><table class="sheet" style="font-size:11.5px"><thead><tr><th></th>';
+    let h = '<div style="overflow:auto;height:100%"><table class="sheet"><thead><tr><th></th>';
     t.days.forEach(function (d) { h += "<th>" + d + "</th>"; });
     h += "</tr></thead><tbody>";
     t.periods.forEach(function (p, pi) {
@@ -2380,7 +2523,7 @@ CD.validatePackage = function (obj) {
     let h = '<div style="display:flex;flex-direction:column;gap:6px">';
     d.days.forEach(function (day) {
       h += '<div style="display:flex;gap:10px;align-items:baseline"><span class="badge mute" style="flex:0 0 auto">' + day + "</span>" +
-        '<span style="font-size:12.5px;color:var(--ink)">' + CD.esc(d.rows[day] || "—") + "</span></div>";
+        '<span style="font-size:.96em;color:var(--ink)">' + CD.esc(d.rows[day] || "—") + "</span></div>";
     });
     return h + "</div>";
   }
@@ -2456,6 +2599,19 @@ CD.validatePackage = function (obj) {
   }
 
   /* ---------- 动作 ---------- */
+  /* 卡片字号：只在卡片内部生效，其它地方一律不动 */
+  function setCardFont(v) {
+    const ui = CD.S.ui || (CD.S.ui = {});
+    ui.cardFont = Math.min(1.8, Math.max(0.8, Math.round(v * 10) / 10));
+    document.body.style.setProperty("--cf", String(ui.cardFont));
+    const val = document.querySelector(".cf-val");
+    if (val) val.textContent = Math.round(ui.cardFont * 100) + "%";
+    CD.saveSoon ? CD.saveSoon() : CD.save();
+  }
+  CD.actions["cf-plus"] = function () { setCardFont((CD.S.ui.cardFont || 1) + 0.1); };
+  CD.actions["cf-minus"] = function () { setCardFont((CD.S.ui.cardFont || 1) - 0.1); };
+  CD.actions["cf-reset"] = function () { setCardFont(1); };
+
   CD.actions["card-add"] = function () {
     const keys = Object.keys(CARD_TYPES);
     let html = '<div class="app-grid">';
@@ -2490,26 +2646,199 @@ CD.validatePackage = function (obj) {
     return m;
   };
 
+  /* 双击卡片改字：一张卡片一个输入框，改完自动留一版历史 */
+  async function editCardText(card) {
+    const r = await CD.form({
+      title: "改字 · " + (card.title || ""),
+      fields: [{
+        key: "text", label: "内容", type: "textarea", value: (card.data && card.data.text) || "",
+        hint: "改完自动存一版进历史，想找回点卡片右上角的小时钟"
+      }]
+    });
+    if (!r) return;
+    card.data = card.data || {};
+    card.data.text = r.text;
+    if (card.type === "task") CD.S.earlyRead.text = r.text;
+    histPush(card.type, r.text);
+    rememberCard(card);
+    CD.save();
+    CD.render();
+    CD.toast("改好了", "ok");
+  }
+
+  /* 把卡片里的内容记一份（删卡片也不丢），以后加同类卡片自动带回来 */
+  function rememberCard(card) {
+    if (!card || !card.data) return;
+    const m = CD.S.cardMem || (CD.S.cardMem = {});
+    const rec = {};
+    ["text", "mode", "imageId"].forEach(function (k) {
+      if (card.data[k] !== undefined) rec[k] = card.data[k];
+    });
+    if (!Object.keys(rec).length) return;
+    m[card.type] = rec;
+  }
+
+  /* ---------- 卡片历史记录：改一次存一版 ---------- */
+  function histPush(type, text) {
+    if (text == null) return;
+    const H = CD.S.cardHist || (CD.S.cardHist = {});
+    const arr = H[type] || (H[type] = []);
+    const s = String(text);
+    if (arr[0] && arr[0].text === s) return;   // 跟上一版一样就不重复存
+    arr.unshift({ id: CD.uid("h"), t: Date.now(), text: s });
+    if (arr.length > 50) arr.length = 50;
+  }
+
+  function histTime(t) {
+    const d = new Date(t);
+    const p = function (n) { return (n < 10 ? "0" : "") + n; };
+    const today = new Date();
+    const same = d.toDateString() === today.toDateString();
+    return (same ? "" : d.getMonth() + 1 + "月" + d.getDate() + "日 ") + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+
+  function cardByType(type) {
+    return CD.S.cards.filter(function (c) { return c.type === type; })[0] || null;
+  }
+
+  function openCardHist(type, title) {
+    const H = CD.S.cardHist || (CD.S.cardHist = {});
+    const arr = H[type] || [];
+    const card = cardByType(type);
+    const cur = (card && card.data && card.data.text) || "";
+    let html = arr.length
+      ? '<div class="ck-hint">这张卡片改一次就自动存一版，现在一共 <b>' + arr.length +
+        "</b> 版。点「用这版」把内容换回去，也可以直接「改」或删掉某一版；<b>双击某一条也能改</b>。</div>"
+      : '<div class="ck-hint">还没有历史版本。在这张卡片里改一次字，就会自动存一版。</div>';
+    arr.forEach(function (e, i) {
+      const one = (e.text || "").replace(/\s+/g, " ");
+      const preview = one.slice(0, 46);
+      html += '<div class="pkg">' +
+        '<div class="pkg-ico">' + CD.icon("i-clock") + "</div>" +
+        '<div style="flex:1;min-width:0">' +
+        '<div class="pkg-name">' + histTime(e.t) +
+        (e.text === cur ? ' <span class="badge">就是现在这版</span>' : "") + "</div>" +
+        '<div class="pkg-meta" style="white-space:normal">' + CD.esc(preview || "（空）") + (one.length > 46 ? "…" : "") + "</div></div>" +
+        '<button class="btn sm" data-act="ch-use" data-i="' + i + '">' + CD.icon("i-restore") + "用这版</button>" +
+        '<button class="btn sm ghost" data-act="ch-edit" data-i="' + i + '">改</button>' +
+        '<button class="icon-btn sm danger" data-act="ch-del" data-i="' + i + '" title="删掉这一版">' + CD.icon("i-trash") + "</button></div>";
+    });
+    if (arr.length > 1) {
+      html += '<div class="row" style="margin-top:12px"><button class="btn sm ghost" data-act="ch-clear">清空这张卡片的历史</button></div>';
+    }
+    CD.modal({
+      title: "历史记录 · " + (title || ""),
+      body: html,
+      wide: true,
+      onMount: function (m) {
+        // 双击一条，直接改这一版的字（跟点「改」一个效果）
+        m.querySelectorAll(".pkg").forEach(function (row) {
+          row.style.cursor = "pointer";
+          row.setAttribute("title", "双击可以改这一版");
+          row.addEventListener("dblclick", function (e) {
+            if (e.target.closest("button")) return;
+            const b = row.querySelector('[data-act="ch-edit"]');
+            if (b) CD.actions["ch-edit"](b);
+          });
+        });
+      }
+    });
+  }
+
+  CD.actions["card-hist"] = function (el) {
+    const idx = Number(el.closest(".card").getAttribute("data-idx"));
+    const card = CD.S.cards[idx];
+    if (!card) return;
+    CD._chType = card.type;
+    CD._chTitle = card.title || "";
+    openCardHist(card.type, card.title);
+  };
+
+  /* 用这一版：换回卡片，顺手把"现在这版"也留一份，不怕点错 */
+  CD.actions["ch-use"] = function (el) {
+    const i = Number(el.getAttribute("data-i"));
+    const arr = (CD.S.cardHist || {})[CD._chType] || [];
+    const e = arr[i];
+    const card = cardByType(CD._chType);
+    if (!e || !card) { CD.toast("这张卡片不在了", "warn"); return; }
+    const now = (card.data && card.data.text) || "";
+    if (now !== e.text) histPush(card.type, now);
+    card.data.text = e.text;
+    if (card.type === "task") CD.S.earlyRead.text = e.text;
+    rememberCard(card);
+    CD.save(); CD.closeModal(); CD.render();
+    CD.toast("换回这一版了", "ok");
+  };
+
+  CD.actions["ch-edit"] = async function (el) {
+    const i = Number(el.getAttribute("data-i"));
+    const arr = (CD.S.cardHist || {})[CD._chType] || [];
+    const e = arr[i];
+    if (!e) return;
+    const r = await CD.form({
+      title: "改这一版的内容",
+      fields: [{ key: "text", label: "内容", type: "textarea", value: e.text, hint: "改的是历史里这一版，不会动卡片上现在的字" }]
+    });
+    if (!r) return;
+    e.text = r.text;
+    e.t = Date.now();
+    CD.save();
+    openCardHist(CD._chType, CD._chTitle);
+    CD.toast("这一版改好了", "ok");
+  };
+
+  CD.actions["ch-del"] = async function (el) {
+    const i = Number(el.getAttribute("data-i"));
+    const arr = (CD.S.cardHist || {})[CD._chType] || [];
+    if (!arr[i]) return;
+    const ok = await CD.confirm("删掉这一版吗？<br><span style='font-size:12px;color:var(--ink-3)'>只删历史里的这一条，别的版本和卡片上现在的字都不动。</span>", "删掉");
+    if (!ok) return;
+    arr.splice(i, 1);
+    CD.save();
+    openCardHist(CD._chType, CD._chTitle);
+    CD.toast("删掉了", "ok");
+  };
+
+  CD.actions["ch-clear"] = async function () {
+    const arr = (CD.S.cardHist || {})[CD._chType] || [];
+    const ok = await CD.confirm("清空这张卡片的全部历史吗？<br><span style='font-size:12px;color:var(--ink-3)'>卡片上现在的字不受影响，清掉的版本找不回来。</span>", "清空");
+    if (!ok) return;
+    CD.S.cardHist[CD._chType] = [];
+    CD.save();
+    openCardHist(CD._chType, CD._chTitle);
+    CD.toast("清空了", "ok");
+  };
+
   function addCard(type, extraData) {
     const t = CARD_TYPES[type];
+    const mem = (CD.S.cardMem || {})[type] || {};
     const card = {
       id: CD.uid("card"), type: type, title: t.label, icon: t.icon,
       w: t.w, h: t.h, data: extraData || {}
     };
-    if (type === "quote") card.data = { text: "读书百遍，其义自见。" };
-    if (type === "notice") card.data = { text: "" };
-    if (type === "task") card.data = { text: CD.S.earlyRead.text, mode: "text", imageId: "" };
+    if (type === "quote") card.data = { text: mem.text || "读书百遍，其义自见。" };
+    if (type === "notice") card.data = { text: mem.text || "" };
+    if (type === "task") card.data = {
+      text: mem.text != null ? mem.text : CD.S.earlyRead.text,
+      mode: mem.mode || "text",
+      imageId: mem.imageId || ""
+    };
+    if (type === "image") card.data = { imageId: mem.imageId || "" };
     CD.S.cards.push(card);
     CD.save();
     CD.render();
-    CD.toast("加好了，可以拖动摆位置", "ok");
+    const had = mem.text || mem.imageId;
+    CD.toast(had ? "加好了，上次卡片里的内容也带回来了" : "加好了，可以拖动摆位置", "ok");
   }
 
   CD.actions["card-del"] = async function (el) {
     const cardEl = el.closest(".card");
     const idx = Number(cardEl.getAttribute("data-idx"));
-    const ok = await CD.confirm("删掉这张卡片吗？卡片里的文字也会一起没有。", "删掉");
+    const card = CD.S.cards[idx];
+    const ok = await CD.confirm("删掉这张卡片吗？<br>里面的文字我先替你存着，下次加同类卡片会自动带回来。", "删掉");
     if (!ok) return;
+    rememberCard(card);
+    if (card.data && card.data.text) histPush(card.type, card.data.text);
     CD.S.cards.splice(idx, 1);
     CD.save();
     CD.render();
@@ -2539,6 +2868,7 @@ CD.validatePackage = function (obj) {
     const card = CD.S.cards[Number(el.closest(".card").getAttribute("data-idx"))];
     card.data.mode = el.getAttribute("data-mode");
     CD.S.earlyRead.mode = card.data.mode;
+    rememberCard(card);
     CD.save();
     CD.render();
   };
@@ -2547,7 +2877,7 @@ CD.validatePackage = function (obj) {
     CD.pickFile("image/*", async function (file) {
       const id = await CD.Img.set(file);
       const card = CD.S.cards.filter(function (c) { return c.type === "task"; })[0];
-      if (card) { card.data.imageId = id; card.data.mode = "image"; }
+      if (card) { card.data.imageId = id; card.data.mode = "image"; rememberCard(card); }
       CD.S.earlyRead.imageId = id;
       CD.S.earlyRead.mode = "image";
       CD.save();
@@ -2561,6 +2891,7 @@ CD.validatePackage = function (obj) {
     CD.pickFile("image/*", async function (file) {
       const id = await CD.Img.set(file);
       card.data.imageId = id;
+      rememberCard(card);
       CD.save();
       CD.render();
     });
@@ -2727,8 +3058,11 @@ CD.validatePackage = function (obj) {
       if (S.checkin && S.checkin.date && Object.keys(S.checkin.passed || {}).length) {
         S.checkinHistory = S.checkinHistory || [];
         if (!S.checkinHistory.some(function (h) { return h.date === S.checkin.date; })) {
-          S.checkinHistory.unshift({ date: S.checkin.date, passed: S.checkin.passed });
-          if (S.checkinHistory.length > 120) S.checkinHistory.length = 120;
+          S.checkinHistory.unshift({
+            id: "ckh_" + Date.now() + "_auto", date: S.checkin.date, note: "跨天自动存的",
+            passed: JSON.parse(JSON.stringify(S.checkin.passed)), savedAt: Date.now(), auto: true
+          });
+          if (S.checkinHistory.length > 300) S.checkinHistory.length = 300;
         }
       }
       S.checkin = { date: t, passed: {} };
@@ -2828,9 +3162,11 @@ CD.validatePackage = function (obj) {
       '<button class="btn" data-act="ck-avatar">' + CD.icon("i-image") + "头像" + (avN ? "·" + avN : "") + "</button>" +
       '<button class="btn' + (waveOn ? " on" : "") + '" data-act="ck-wave">' + CD.icon("i-play") + "音浪" +
       (waveOn ? (live ? "·收音" : "·装饰") : "") + "</button>" +
+      '<button class="btn" data-act="ck-pattern" title="换一种音浪形状，带背页跟着一起变">' + CD.icon("i-sparkle") +
+      ((CD.WAVE_PATTERNS || [])[S.recite.pattern || 0] || "音符") + "</button>" +
       '<button class="btn" data-act="ck-pick">' + CD.icon("i-sparkle") + "抽个没打的</button>" +
       '<button class="btn" data-act="ck-shot">' + CD.icon("i-image") + "生成截图</button>" +
-      '<button class="btn" data-act="ck-save">' + CD.icon("i-save") + "存档今天</button>" +
+      '<button class="btn" data-act="ck-save" title="同一天可以存很多份，存的时候写个备注">' + CD.icon("i-save") + "存档今天</button>" +
       '<button class="btn" data-act="ck-history">' + CD.icon("i-list") + "历史记录</button>" +
       '<button class="btn danger" data-act="ck-reset">' + CD.icon("i-restore") + "重新开始</button>" +
       "</div></div>" +
@@ -2935,59 +3271,232 @@ CD.validatePackage = function (obj) {
 
   CD.actions["ck-import"] = function () { CD.go("students"); };
 
-  CD.actions["ck-save"] = function () {
+  /* v2.3 · 存档：同一天可以存很多份，每份带备注；历史里能看、能改、能删 */
+  CD.actions["ck-save"] = async function () {
     const ck = CD.ensureCheckin();
+    const cnt = Object.keys(ck.passed || {}).length;
+    const sameDay = (CD.S.checkinHistory || []).filter(function (h) { return h.date === ck.date; }).length;
+    const def = CD.dateLabel() + " · 第" + (sameDay + 1) + "份";
+    const r = await CD.form({
+      title: "存档今天 · 写个备注",
+      okText: "存这一份",
+      fields: [{
+        key: "note", label: "这份叫什么", value: def,
+        placeholder: "例如：第一节早读 / 古诗背诵",
+        hint: "同一天可以存很多份，写个备注以后好认。"
+      }]
+    });
+    if (!r) return;
+    const note = (r.note || "").trim() || def;
     const S = CD.S;
     S.checkinHistory = S.checkinHistory || [];
-    const hit = S.checkinHistory.filter(function (h) { return h.date === ck.date; })[0];
-    const rec = { date: ck.date, passed: JSON.parse(JSON.stringify(ck.passed)) };
-    if (hit) S.checkinHistory[S.checkinHistory.indexOf(hit)] = rec;
-    else S.checkinHistory.unshift(rec);
-    S.checkinHistory.sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+    S.checkinHistory.unshift({
+      id: "ckh_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+      date: ck.date, note: note,
+      passed: JSON.parse(JSON.stringify(ck.passed || {})),
+      savedAt: Date.now()
+    });
+    if (S.checkinHistory.length > 300) S.checkinHistory.length = 300;
     CD.save();
-    CD.toast("今天的记录存好了（" + Object.keys(ck.passed).length + " 人）", "ok");
+    CD.toast("存好了：" + note + "（" + cnt + " 人）", "ok");
   };
 
-  CD.actions["ck-history"] = function () {
+  /* 老存档（v2.2 及以前按日期存的）补齐 id 和备注，保证能改能删 */
+  function ckHistRows() {
     const S = CD.S;
+    S.checkinHistory = S.checkinHistory || [];
+    S.checkinHistory.forEach(function (h, i) {
+      if (!h.id) h.id = "ckh_legacy_" + h.date + "_" + i;
+      if (h.note == null) h.note = "以前的存档";
+    });
     const ck = CD.ensureCheckin();
-    const rows = [{ date: ck.date, passed: ck.passed, today: true }].concat(S.checkinHistory || []);
-    let html = "";
-    if (!rows.length) html = '<div class="empty">还没有记录</div>';
+    return [{ today: true, id: "today", date: ck.date, note: "今天（实时）", passed: ck.passed }].concat(S.checkinHistory);
+  }
+
+  CD.actions["ck-history"] = function () {
+    const rows = ckHistRows();
+    const saved = rows.length - 1;
+    let html = saved
+      ? '<div class="ck-hint">一共 <b>' + saved + '</b> 份存档 · 同一天可以存很多份 · 点「看明细」进去，名字可以点一下改完成/未完成，也能删掉整份。</div>'
+      : '<div class="ck-hint">还没有存档。点上面「存档今天」，一天可以存好几份。</div>';
     rows.forEach(function (r, i) {
       const n = Object.keys(r.passed || {}).length;
       html += '<div class="pkg">' +
         '<div class="pkg-ico">' + CD.icon("i-check") + "</div>" +
-        '<div style="flex:1"><div class="pkg-name">' + CD.esc(r.date) + (r.today ? ' <span class="badge">今天</span>' : "") + "</div>" +
-        '<div class="pkg-meta">' + n + " 人打卡 · " + (n ? Object.keys(r.passed).slice(0, 6).join("、") + (n > 6 ? "…" : "") : "空") + "</div></div>" +
+        '<div style="flex:1;min-width:0"><div class="pkg-name">' + CD.esc(r.date) +
+        (r.today ? ' <span class="badge">今天</span>' : "") +
+        '<span class="ck-note">' + CD.esc(r.note || "") + "</span></div>" +
+        '<div class="pkg-meta">' + n + " 人打卡 · " + (n ? Object.keys(r.passed).slice(0, 6).join("、") + (n > 6 ? "…" : "") : "空") +
+        (r.savedAt ? " · 存于 " + CD.hmOf(r.savedAt) : "") + "</div></div>" +
         '<button class="btn sm" data-act="ck-hist-see" data-i="' + i + '">看明细</button>' +
-        (r.today ? "" : '<button class="icon-btn sm danger" data-act="ck-hist-del" data-date="' + CD.esc(r.date) + '">' + CD.icon("i-trash") + "</button>") +
+        (r.today
+          ? '<button class="icon-btn sm danger" data-act="ck-today-clear" title="清空今天的实时打卡（存档不受影响）">' + CD.icon("i-trash") + "</button>"
+          : '<button class="icon-btn sm danger" data-act="ck-hist-del" data-i="' + i + '">' + CD.icon("i-trash") + "</button>") +
         "</div>";
     });
     CD._ckRows = rows;
-    CD.modal({ title: "打卡历史", body: html });
+    CD.modal({ title: "打卡历史", body: html, wide: true });
   };
+
+  /* 明细：已打卡 / 未打卡两栏；今天和存档的名字都能点一下互切（v2.4） */
+  function ckDetailHTML(r, editable) {
+    const cls = CD.activeClass();
+    const list = cls ? cls.list : [];
+    const pass = r.passed || {};
+    const done = list.filter(function (n) { return pass[n]; });
+    const pending = list.filter(function (n) { return !pass[n]; });
+    const act = r.today ? "ck-today-toggle" : "ck-hist-toggle";
+    let html = '<div class="ck-detail-title">' + CD.esc(r.note || r.date) + "</div>" +
+      '<div class="ck-detail-meta">📅 ' + CD.esc(r.date) + " · ✅ 已打卡 <b>" + done.length +
+      "</b> 人 / ⬜ 未打卡 <b>" + pending.length + "</b> 人 / 共 " + list.length + " 人</div>";
+    if (editable) html += '<div class="ck-edit-hint">💡 想改的话，点一下名字就能「已打卡 ↔ 未打卡」来回切换，改完自动保存。</div>';
+    html += '<div class="ck-detail-sec"><h4>✅ 已打卡（' + done.length + '）</h4><div class="ck-grid">';
+    html += done.length ? done.map(function (n) {
+      return '<button class="chip-stu ok' + (editable ? " ck-edit" : "") + '"' +
+        (editable ? ' data-act="' + act + '" data-i="' + CD._ckRows.indexOf(r) + '" data-n="' + CD.esc(n) + '"' : "") + ">" +
+        avHTML(n) + CD.esc(n) + '<span class="tm">' + CD.hmOf(pass[n]) + "</span></button>";
+    }).join("") : '<div class="ck-empty">没有</div>';
+    html += "</div></div>";
+    html += '<div class="ck-detail-sec"><h4>⬜ 未打卡（' + pending.length + '）</h4><div class="ck-grid">';
+    html += pending.length ? pending.map(function (n) {
+      return '<button class="chip-stu' + (editable ? " ck-edit" : "") + '"' +
+        (editable ? ' data-act="' + act + '" data-i="' + CD._ckRows.indexOf(r) + '" data-n="' + CD.esc(n) + '"' : "") + ">" +
+        avHTML(n) + CD.esc(n) + "</button>";
+    }).join("") : '<div class="ck-empty">没有</div>';
+    html += "</div></div>";
+    return html;
+  }
+
+  /* v2.5：点名字后只就地挪这一格、改计数，不再整窗重建（不闪） */
+  function ckDetailToggleInPlace(r, el) {
+    const body = document.querySelector("#modalRoot .modal-body");
+    const name = el.getAttribute("data-n");
+    if (!body || !name) return;
+    const secs = body.querySelectorAll(".ck-detail-sec");
+    if (secs.length < 2) return;
+    const doneGrid = secs[0].querySelector(".ck-grid");
+    const pendingGrid = secs[1].querySelector(".ck-grid");
+    if (!doneGrid || !pendingGrid) return;
+    const pass = r.passed || {};
+    const nowPassed = !!pass[name];
+    const act = r.today ? "ck-today-toggle" : "ck-hist-toggle";
+    const cls = CD.activeClass();
+    const list = cls ? cls.list : [];
+    const targetGrid = nowPassed ? doneGrid : pendingGrid;
+    const srcGrid = nowPassed ? pendingGrid : doneGrid;
+
+    /* 目标栏的「没有」占位先去掉 */
+    const ph = targetGrid.querySelector(".ck-empty");
+    if (ph) ph.remove();
+
+    /* 按新状态造按钮：class / 时间戳 / data 属性都跟上 */
+    const tmp = document.createElement("div");
+    tmp.innerHTML = '<button class="chip-stu' + (nowPassed ? " ok" : "") + ' ck-edit"' +
+      ' data-act="' + act + '" data-i="' + CD._ckRows.indexOf(r) + '" data-n="' + CD.esc(name) + '">' +
+      avHTML(name) + CD.esc(name) +
+      (nowPassed ? '<span class="tm">' + CD.hmOf(pass[name]) + "</span>" : "") + "</button>";
+    const newBtn = tmp.firstElementChild;
+
+    /* 按班级名单原顺序插回目标栏 */
+    const order = list.indexOf(name);
+    let put = false;
+    Array.prototype.forEach.call(targetGrid.querySelectorAll(".chip-stu"), function (b) {
+      if (!put && list.indexOf(b.getAttribute("data-n")) > order) {
+        targetGrid.insertBefore(newBtn, b); put = true;
+      }
+    });
+    if (!put) targetGrid.appendChild(newBtn);
+    el.remove();
+
+    /* 源栏空了补回「没有」 */
+    if (!srcGrid.querySelector(".chip-stu")) {
+      const empty = document.createElement("div");
+      empty.className = "ck-empty";
+      empty.textContent = "没有";
+      srcGrid.appendChild(empty);
+    }
+
+    /* 计数就地改 */
+    const doneN = list.filter(function (n) { return pass[n]; }).length;
+    const h4s = body.querySelectorAll(".ck-detail-sec h4");
+    if (h4s[0]) h4s[0].textContent = "✅ 已打卡（" + doneN + "）";
+    if (h4s[1]) h4s[1].textContent = "⬜ 未打卡（" + (list.length - doneN) + "）";
+    const meta = body.querySelector(".ck-detail-meta");
+    if (meta) meta.innerHTML = "📅 " + CD.esc(r.date) + " · ✅ 已打卡 <b>" + doneN +
+      "</b> 人 / ⬜ 未打卡 <b>" + (list.length - doneN) + "</b> 人 / 共 " + list.length + " 人";
+  }
+
+  function ckDetailModal(r, editable) {
+    CD._ckDetailRow = r;
+    CD.modal({
+      title: (r.note || r.date) + " · 明细",
+      body: ckDetailHTML(r, editable), wide: true,
+      footer: '<button class="btn" data-act="ck-hist-back">← 返回历史</button>' +
+        '<button class="btn primary" data-close="1">关闭</button>'
+    });
+  }
 
   CD.actions["ck-hist-see"] = function (el) {
     const r = (CD._ckRows || [])[Number(el.getAttribute("data-i"))];
-    if (!r) return;
-    const names = Object.keys(r.passed || {});
-    CD.modal({
-      title: r.date + " 的打卡明细",
-      body: '<div style="font-size:13px;line-height:2">' +
-        (names.length ? names.map(function (n) {
-          return '<span class="chip-stu ok" style="cursor:default">' + avHTML(n) + CD.esc(n) +
-            '<span class="tm">' + CD.hmOf(r.passed[n]) + "</span></span>";
-        }).join("") : '<div class="empty">这天没有记录</div>') + "</div>"
-    });
+    if (r) ckDetailModal(r, true); // v2.4：今天和存档都能点名字改
+  };
+
+  CD.actions["ck-hist-back"] = function () { CD.actions["ck-history"](); };
+
+  /* v2.4：今天（实时）明细里点名字，直接改今天的打卡，主界面跟着变 */
+  CD.actions["ck-today-toggle"] = function (el) {
+    const r = CD._ckDetailRow;
+    if (!r || !r.today) return;
+    const i = Number(el.getAttribute("data-i"));
+    if ((CD._ckRows || [])[i] !== r) return;
+    const name = el.getAttribute("data-n");
+    if (!name) return;
+    const ck = CD.ensureCheckin();
+    ck.passed = ck.passed || {};
+    if (ck.passed[name]) CD.markUnpassed(name);
+    else CD.markPassed(name);
+    r.passed = ck.passed;
+    CD.save();
+    ckDetailToggleInPlace(r, el);
+    if (typeof paintCheckin === "function") paintCheckin();
+    CD.toast(ck.passed[name] ? "✅ 改成已打卡" : "↩ 改成未打卡");
+  };
+
+  /* v2.4：清空今天的实时打卡（存档一份不动） */
+  CD.actions["ck-today-clear"] = async function () {
+    const ok = await CD.confirm("清空今天的实时打卡吗？<br><span style='font-size:12px;color:var(--ink-3)'>只清今天的打卡，已经存好的历史一份都不动。</span>", "清空今天");
+    if (!ok) return;
+    CD.S.checkin = { date: CD.todayStr(), passed: {} };
+    CD.save(); CD.actions["ck-history"]();
+    CD.toast("今天的打卡清空了，存档没动", "ok");
+  };
+
+  CD.actions["ck-hist-toggle"] = function (el) {
+    const r = CD._ckDetailRow;
+    if (!r || r.today) return;
+    const i = Number(el.getAttribute("data-i"));
+    if ((CD._ckRows || [])[i] !== r) return;
+    const name = el.getAttribute("data-n");
+    const real = (CD.S.checkinHistory || []).filter(function (h) { return h.id === r.id; })[0];
+    if (!real || !name) return;
+    real.passed = real.passed || {};
+    if (real.passed[name]) delete real.passed[name];
+    else real.passed[name] = Date.now();
+    r.passed = real.passed;
+    CD.save();
+    ckDetailToggleInPlace(r, el);
+    CD.toast(real.passed[name] ? "✅ 改成已打卡" : "↩ 改成未打卡");
   };
 
   CD.actions["ck-hist-del"] = async function (el) {
-    const date = el.getAttribute("data-date");
-    const ok = await CD.confirm("删掉 " + date + " 这条历史记录吗？", "删掉");
+    const r = (CD._ckRows || [])[Number(el.getAttribute("data-i"))];
+    if (!r || r.today) return;
+    const ok = await CD.confirm("删掉「" + CD.esc(r.note || r.date) + "」这份存档吗？" +
+      "<br><span style='font-size:12px;color:var(--ink-3)'>只删这一份，同一天存的其他份不受影响。</span>", "删掉");
     if (!ok) return;
-    CD.S.checkinHistory = (CD.S.checkinHistory || []).filter(function (h) { return h.date !== date; });
-    CD.save(); CD.closeModal(); CD.actions["ck-history"]();
+    CD.S.checkinHistory = (CD.S.checkinHistory || []).filter(function (h) { return h.id !== r.id; });
+    CD.save(); CD.actions["ck-history"]();
+    CD.toast("删掉了", "ok");
   };
 
   CD.actions["ck-pick"] = function () {
@@ -3046,6 +3555,16 @@ CD.validatePackage = function (obj) {
         else CD.toast("拿不到麦克风，先用装饰音浪（点地址栏「允许」可收音）", "warn", 4200);
       });
     }
+  };
+
+  /* v2.8：打卡页也能换形状（跟带背页共用同一个设置） */
+  CD.actions["ck-pattern"] = function (el) {
+    const names = CD.WAVE_PATTERNS || ["音符"];
+    const R = CD.S.recite;
+    R.pattern = ((R.pattern || 0) + 1) % names.length;
+    CD.save();
+    if (el) el.innerHTML = CD.icon("i-sparkle") + names[R.pattern];
+    CD.toast("音浪形状：" + names[R.pattern] + "（带背页一起变）", "ok", 1800);
   };
 
   /* ---------- 头像管理 ---------- */
@@ -3227,8 +3746,10 @@ CD.validatePackage = function (obj) {
 (function () {
   "use strict";
 
-  /* ================= 音浪：背景式声音驱动光环 ================= */
-  const WAVE_PATTERNS = ["光环", "音符", "星星", "太阳", "波浪", "粒子", "竖条"];
+  /* ================= 音浪：背景式声音驱动（v2.8 无同心大圈） ================= */
+  // v2.8：七种形状全部去掉压在字上的大同心圆；光环→柔光、星星→星点、太阳→晨光、波浪→声波、粒子→光点、竖条→音柱
+  const WAVE_PATTERNS = ["音符", "柔光", "星点", "晨光", "声波", "光点", "音柱"];
+  CD.WAVE_PATTERNS = WAVE_PATTERNS;   // 打卡页也要能切形状
   const wave = {
     on: false, live: false, smooth: 0, raf: 0,
     ctx: null, ana: null, data: null, stream: null,
@@ -3343,102 +3864,181 @@ CD.validatePackage = function (obj) {
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, w, h);
     const L = waveLevel();
-    const cx = w / 2, cy = h / 2;
     const base = Math.max(w, h) * 0.38;
-    const pat = WAVE_PATTERNS[patIdx || 0] || "光环";
+    const pat = WAVE_PATTERNS[patIdx || 0] || "音符";
     const prevOp = g.globalCompositeOperation;
     g.globalCompositeOperation = wave.screen ? "screen" : "source-over";
 
-    // 中心光晕
-    const grd = g.createRadialGradient(cx, cy, 0, cx, cy, base * (0.6 + 0.5 * L));
-    grd.addColorStop(0, hexA(wave.ink, 0.10 + 0.10 * L));
-    grd.addColorStop(0.55, hexA(wave.gold, 0.05 + 0.06 * L));
-    grd.addColorStop(1, hexA(wave.ink, 0));
-    g.fillStyle = grd;
-    g.fillRect(0, 0, w, h);
+    /* v2.8：只在四周铺一层随读书声呼吸的柔光，中间完全透明——不再有任何闭合圆 */
+    edgeGlow(g, w, h, L);
 
-    // 三层手绘光环
-    for (let k = 1; k <= 3; k++) {
-      const r = base * (0.30 + 0.30 * L) * (0.62 + k * 0.26);
-      g.beginPath();
-      const steps = 96;
-      for (let i = 0; i <= steps; i++) {
-        const a = (i / steps) * Math.PI * 2;
-        const wob = 1 + 0.022 * Math.sin(a * 3 + k + Date.now() / 1400) + 0.014 * Math.sin(a * 5 - k);
-        const x = cx + Math.cos(a) * r * wob, y = cy + Math.sin(a) * r * wob;
-        if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
-      }
-      g.closePath();
-      const alpha = (0.72 - k * 0.14) * (0.5 + 0.7 * L);
-      g.strokeStyle = k === 2 ? hexA(wave.gold, Math.max(0.05, alpha)) : hexA(wave.ink, Math.max(0.05, alpha));
-      g.lineWidth = k === 1 ? 5 : k === 2 ? 3.5 : 2.5;
-      g.lineJoin = "round";
-      g.stroke();
+    /* v2.6：音符走清爽画法——五线谱上飘，不压中间文字 */
+    if (pat === "音符") {
+      drawNotes(g, w, h, base, L);
+      g.globalCompositeOperation = prevOp;
+      return;
     }
-
-    // 图案装饰
-    const n = pat === "音符" ? 14 : pat === "星星" ? 12 : pat === "太阳" ? 16 : 0;
-    if (n) {
-      for (let i = 0; i < n; i++) {
-        const a = (i / n) * Math.PI * 2 + Date.now() / 5200;
-        const r = base * (0.30 + 0.30 * L) * 1.30;
-        const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
-        const size = 5 + 6 * L;
-        symbol(g, x, y, size, pat, i % 3 === 0 ? wave.gold : wave.ink, 0.35 + 0.4 * L);
-      }
-    } else if (pat === "波浪") {
-      drawWaves(g, w, h, base, L, cx, cy);
-    } else if (pat === "粒子") {
-      drawDots(g, w, h, base, L, cx, cy);
-    } else if (pat === "竖条") {
-      drawBars(g, w, h, base, L);
-    } else {
-      // 光环：内圈再补一条亮环
-      g.beginPath();
-      g.arc(cx, cy, base * (0.18 + 0.26 * L), 0, Math.PI * 2);
-      g.strokeStyle = hexA(wave.gold, 0.22 + 0.3 * L);
-      g.lineWidth = 2;
-      g.stroke();
-    }
+    if (pat === "星点") drawStars(g, w, h, L);
+    else if (pat === "晨光") drawRays(g, w, h, L);
+    else if (pat === "声波") drawWaves(g, w, h, L);
+    else if (pat === "光点") drawDots(g, w, h, L);
+    else if (pat === "音柱") drawBars(g, w, h, L);
+    else drawSoundLine(g, w, h, L);   /* 柔光：只多一条贴着底边的声压细线 */
     g.globalCompositeOperation = prevOp;
   }
 
-  /* ——— 新形状三种：波浪线 / 粒子 / 竖条 ——— */
-  function drawWaves(g, w, h, base, L, cx, cy) {
+  /* 四周柔光：中心透明、越靠边越亮，透明度跟着音量走 */
+  function edgeGlow(g, w, h, L) {
+    const R = Math.hypot(w, h) * 0.52;
+    const grd = g.createRadialGradient(w / 2, h / 2, R * 0.42, w / 2, h / 2, R);
+    grd.addColorStop(0, hexA(wave.ink, 0));
+    grd.addColorStop(0.55, hexA(wave.gold, 0.02 + 0.035 * L));
+    grd.addColorStop(0.80, hexA(wave.gold, 0.04 + 0.07 * L));
+    grd.addColorStop(1, hexA(wave.ink, 0.14 + 0.24 * L));
+    g.fillStyle = grd;
+    g.fillRect(0, 0, w, h);
+  }
+
+  /* 柔光：贴底一条细光带，宽度和高度随音量涨落，不碰中间的课文 */
+  function drawSoundLine(g, w, h, L) {
+    const t = Date.now() / 1000;
+    const y0 = h * 0.93;
+    const half = w * (0.16 + 0.28 * L);
+    const x1 = w / 2 - half, x2 = w / 2 + half;
+    const grd = g.createLinearGradient(x1, 0, x2, 0);
+    grd.addColorStop(0, hexA(wave.ink, 0));
+    grd.addColorStop(0.5, hexA(wave.gold, 0.32 + 0.40 * L));
+    grd.addColorStop(1, hexA(wave.ink, 0));
+    g.strokeStyle = grd;
+    g.lineWidth = 2.4 + 3 * L;
+    g.lineCap = "round";
+    g.beginPath();
+    for (let x = x1; x <= x2; x += 4) {
+      const k = (x - x1) / (2 * half);
+      const yy = y0 + Math.sin(k * Math.PI * 3 + t * 2.4) * (2.5 + 6 * L) * Math.sin(k * Math.PI);
+      if (x === x1) g.moveTo(x, yy); else g.lineTo(x, yy);
+    }
+    g.stroke();
+  }
+
+  /* v2.7：照黑板点名那套——五线谱上 5 个大音符随声音上下飘、变大变亮。
+     没有同心圆、没有四周小音符；安静(装饰模式有呼吸底线)时很淡，不抢字。 */
+  function noteGlyph(g, x, y, s, color, alpha, lw) {
+    g.save(); g.translate(x, y); g.rotate(-0.32);
+    g.strokeStyle = color; g.fillStyle = color;
+    g.globalAlpha = alpha; g.lineWidth = lw; g.lineCap = "round";
+    g.beginPath(); g.ellipse(0, s * 0.62, s * 0.5, s * 0.34, 0, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.moveTo(s * 0.45, s * 0.5); g.lineTo(s * 0.45, -s * 1.25); g.stroke();
+    g.beginPath(); g.moveTo(s * 0.45, -s * 1.25);
+    g.quadraticCurveTo(s * 1.15, -s * 0.95, s * 0.95, -s * 0.45); g.stroke();
+    g.restore();
+  }
+  function drawNotes(g, w, h, base, L) {
+    const cx = w / 2, cy = h / 2;
+    const b = Math.min(w, h) * 0.16;   // 跟黑板同一套比例
+    const t = Date.now() / 1000;
+    /* 五线谱：5 条淡横线 */
+    g.strokeStyle = hexA(wave.ink, 0.10 + 0.18 * L);
+    g.lineWidth = 1.2;
+    for (let k = -2; k <= 2; k++) {
+      const y = cy + k * b * 0.34;
+      g.beginPath(); g.moveTo(cx - b * 1.9, y); g.lineTo(cx + b * 1.9, y); g.stroke();
+    }
+    /* 5 个大音符沿五线谱分布，随声音上下飘、变大变亮 */
+    const cfg = [[-1.25, .12, .52, 0], [-.52, -.35, .62, 1], [.22, .34, .6, 2], [.95, -.22, .58, 0], [1.5, .28, .46, 1]];
+    cfg.forEach(function (n, i) {
+      const s = b * n[2] * (0.8 + L * 0.95);
+      const bob = Math.sin(t * (2.2 + i * 0.35) + i) * b * (0.16 + L * 0.3);
+      const alpha = Math.min(0.72, L * (0.72 - i * 0.05));
+      if (alpha <= 0.01) return;
+      const color = i % 2 ? wave.gold : wave.ink;
+      noteGlyph(g, cx + n[0] * b * 1.05, cy + n[1] * b + bob, s, color, alpha, 1.8 + L * 2);
+    });
+  }
+
+  /* ——— 其余形状：星点 / 晨光 / 声波 / 光点 / 音柱（v2.8 全部不套圆环） ——— */
+  function frac(v) { return v - Math.floor(v); }
+
+  /* 星点：小星星撒在画面四周，落在中间文字区的自动让开，一闪一闪 */
+  function drawStars(g, w, h, L) {
+    const t = Date.now() / 1000;
+    const N = 16;
+    for (let i = 0; i < N; i++) {
+      let x = 0.05 * w + frac(Math.sin(i * 12.9898) * 43758.5453) * 0.90 * w;
+      let y = 0.06 * h + frac(Math.sin(i * 78.233 + 1.7) * 12345.6789) * 0.86 * h + Math.sin(t * 0.6 + i) * 3;
+      if (Math.abs(y - h / 2) < h * 0.30 && Math.abs(x - w / 2) < w * 0.34) {
+        x = x < w / 2 ? x - w * 0.36 : x + w * 0.36;
+        if (x < 0.04 * w) x += 0.92 * w;
+        if (x > 0.96 * w) x -= 0.92 * w;
+      }
+      const tw = 0.4 + 0.6 * Math.abs(Math.sin(t * 1.5 + i * 0.9));
+      const s = 3.5 + 3.5 * L + 1.6 * tw;
+      symbol(g, x, y, s, "星星", i % 4 === 0 ? wave.gold : wave.ink, (0.16 + 0.40 * L) * tw);
+    }
+  }
+
+  /* 晨光：几道斜着扫过的柔光带，像早上第一缕光落在讲台上 */
+  function drawRays(g, w, h, L) {
+    const t = Date.now() / 1000;
+    const N = 5;
+    for (let i = 0; i < N; i++) {
+      const off = frac(i / N + t * 0.012);
+      const x0 = -h * 0.45 + off * (w + h * 0.9);
+      const gold = i % 3 === 1;
+      const a = (0.04 + 0.09 * L) * (i % 2 ? 0.8 : 1.2) * (wave.screen ? 1 : 0.7);
+      const grd = g.createLinearGradient(x0, 0, x0 + h * 0.85, h);
+      grd.addColorStop(0, hexA(gold ? wave.gold : wave.ink, 0));
+      grd.addColorStop(0.48, hexA(gold ? wave.gold : wave.ink, a));
+      grd.addColorStop(1, hexA(wave.ink, 0));
+      g.strokeStyle = grd;
+      g.lineWidth = w * (0.05 + 0.06 * L);
+      g.lineCap = "round";
+      g.beginPath(); g.moveTo(x0, 0); g.lineTo(x0 + h * 0.85, h); g.stroke();
+    }
+  }
+
+  /* 声波：三条贴着底边的横浪，像水纹，只在下方起伏，不横穿课文 */
+  function drawWaves(g, w, h, L) {
     const t = Date.now();
     for (let k = 0; k < 3; k++) {
-      const y0 = cy + (k - 1) * base * 0.24;
-      const amp = base * (0.05 + 0.16 * L) * (k === 1 ? 1.15 : 0.85);
+      const y0 = h * (0.79 + k * 0.07);
+      const amp = h * (0.010 + 0.045 * L) * (k === 1 ? 1.2 : 0.85);
       g.beginPath();
       for (let x = 0; x <= w; x += 6) {
         const y = y0 + Math.sin(x / (70 + k * 22) + t / (900 + k * 260)) * amp
           + Math.sin(x / (23 + k * 9) + t / 420) * amp * 0.28;
         if (x === 0) g.moveTo(x, y); else g.lineTo(x, y);
       }
-      g.strokeStyle = k === 1 ? hexA(wave.gold, 0.30 + 0.35 * L) : hexA(wave.ink, 0.18 + 0.30 * L);
-      g.lineWidth = k === 1 ? 3 : 2;
+      g.strokeStyle = k === 1 ? hexA(wave.gold, 0.22 + 0.28 * L) : hexA(wave.ink, 0.10 + 0.20 * L);
+      g.lineWidth = k === 1 ? 2.6 : 1.8;
       g.lineJoin = "round";
       g.stroke();
     }
   }
 
-  function drawDots(g, w, h, base, L, cx, cy) {
+  /* 光点：慢慢往上飘的细碎光尘，中间文字区同样避开 */
+  function drawDots(g, w, h, L) {
     const t = Date.now() / 1000;
-    const N = 44;
+    const N = 40;
     for (let i = 0; i < N; i++) {
-      const a = (i / N) * Math.PI * 2 + t * 0.22;
-      const ring = i % 2 ? 1.05 : 1.42;
-      const r = base * (0.28 + 0.34 * L) * ring * (0.94 + 0.12 * Math.sin(t * 1.7 + i));
-      const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
-      const s = 1.6 + 2.6 * L * (0.6 + 0.4 * Math.sin(t * 2.4 + i * 1.3));
+      let x = 0.04 * w + frac(Math.sin(i * 12.9898) * 43758.5453) * 0.92 * w;
+      const sp = 7 + (i % 5) * 3.5;
+      let y = h - frac(frac(Math.sin(i * 4.898 + 2.3) * 9871.2345) + t * sp / h) * (h + 40);
+      if (Math.abs(y - h / 2) < h * 0.28 && Math.abs(x - w / 2) < w * 0.32) {
+        x = x < w / 2 ? x - w * 0.34 : x + w * 0.34;
+        if (x < 0.03 * w) x += 0.94 * w;
+        if (x > 0.97 * w) x -= 0.94 * w;
+      }
+      const r = 1.2 + 1.9 * L * (0.6 + 0.4 * Math.sin(t * 2 + i));
       g.beginPath();
-      g.arc(x, y, Math.max(1, s), 0, Math.PI * 2);
-      g.fillStyle = i % 5 === 0 ? hexA(wave.gold, 0.35 + 0.4 * L) : hexA(wave.ink, 0.22 + 0.38 * L);
+      g.arc(x, y, Math.max(0.9, r), 0, Math.PI * 2);
+      g.fillStyle = i % 6 === 0 ? hexA(wave.gold, 0.30 + 0.40 * L) : hexA(wave.ink, 0.18 + 0.30 * L);
       g.fill();
     }
   }
 
-  function drawBars(g, w, h, base, L) {
+  /* 音柱：贴底一排随声音起伏的光柱 */
+  function drawBars(g, w, h, L) {
     const t = Date.now() / 1000;
     const N = 28;
     const gap = w / N;
@@ -3505,6 +4105,36 @@ CD.validatePackage = function (obj) {
   }
   function curArticle() { return CD.activeArticle(); }
 
+  /* 带背时「换一篇」下拉：带背书单排前面，其余课文排后面 */
+  function artPickHtml(id, curId) {
+    const S = CD.S;
+    const has = function (x) {
+      return S.articles.some(function (a) { return a.id === x; });
+    };
+    const q = (S.recite.queue || []).filter(has);
+    const inQ = {};
+    q.forEach(function (x) { inQ[x] = 1; });
+    const opt = function (a) {
+      return '<option value="' + a.id + '"' + (a.id === curId ? " selected" : "") + ">" + CD.esc(a.name) + "</option>";
+    };
+    let h = '<select class="select rv-pick" id="' + id + '" title="换一篇课文">';
+    if (q.length) {
+      h += '<optgroup label="带背书单（' + q.length + ' 篇）">';
+      q.forEach(function (x) {
+        const a = S.articles.filter(function (y) { return y.id === x; })[0];
+        if (a) h += opt(a);
+      });
+      h += "</optgroup>";
+    }
+    const rest = S.articles.filter(function (a) { return !inQ[a.id]; });
+    if (rest.length) {
+      h += '<optgroup label="' + (q.length ? "其它课文" : "全部课文") + '">';
+      rest.forEach(function (a) { h += opt(a); });
+      h += "</optgroup>";
+    }
+    return h + "</select>";
+  }
+
   /* ================= 沉浸式（投屏） ================= */
   function setImmersive(on) {
     CD._immersive = !!on;
@@ -3543,8 +4173,7 @@ CD.validatePackage = function (obj) {
 
     root.innerHTML =
       '<div class="view-head">' +
-      '<div><div class="view-title">' + CD.icon("i-bookopen") + "全班带背</div>" +
-      '<div class="view-sub">一句一句念，全班跟。' + (queue.length > 1 ? "带背队列里还有 " + queue.length + " 篇。" : "") + "投屏就点全屏。</div></div>" +
+      '<div><div class="view-title">' + CD.icon("i-bookopen") + "全班带背</div></div>" +
       '<div class="view-actions">' +
       '<button class="btn" data-act="art-mgr-open">' + CD.icon("i-list") + "选课文</button>" +
       '<button class="btn ghost" data-act="go" data-view="textbook">' + CD.icon("i-box") + "教材" + "</button>" +
@@ -3556,10 +4185,9 @@ CD.validatePackage = function (obj) {
       '    <span class="who">' + CD.esc(art.name) + '</span>' +
       '    <span class="sub">' + CD.esc([art.subject, art.grade, art.textbook].filter(Boolean).join(" · ")) + " · 共 " + list.length + " " + (R.by === "paragraph" ? "段" : "句") + "</span>" +
       '    <span style="flex:1"></span>' +
-      (queue.length > 1
-        ? '<button class="btn sm" data-act="recite-art" data-dir="-1">' + CD.icon("i-prev") + "上一篇</button>" +
-        '<button class="btn sm" data-act="recite-art" data-dir="1">下一篇' + CD.icon("i-next") + "</button>"
-        : "") +
+      '<button class="btn sm" data-act="recite-art" data-dir="-1" title="上一篇课文">' + CD.icon("i-prev") + "上一篇</button>" +
+      '<button class="btn sm" data-act="recite-art" data-dir="1" title="下一篇课文">下一篇' + CD.icon("i-next") + "</button>" +
+      artPickHtml("rvPickTop", art.id) +
       '  </div>' +
       '  <div class="rv-stage" id="rvStage">' +
       '    <canvas id="rvCv"></canvas>' +
@@ -3570,6 +4198,12 @@ CD.validatePackage = function (obj) {
       '  <div class="rv-ctrl" id="rvCtrl">' +
       '    <button class="btn sm" data-act="recite-prev">' + CD.icon("i-prev") + "上一句</button>" +
       '    <button class="btn sm" data-act="recite-next">下一句' + CD.icon("i-next") + "</button>" +
+      (immersive
+        ? '<span class="sep"></span>' +
+          '<button class="btn sm" data-act="recite-art" data-dir="-1" title="上一篇课文">' + CD.icon("i-prev") + "上一篇</button>" +
+          '<button class="btn sm" data-act="recite-art" data-dir="1" title="下一篇课文">下一篇' + CD.icon("i-next") + "</button>" +
+          artPickHtml("rvPickCtl", art.id)
+        : "") +
       '    <span class="sep"></span>' +
       '    <button class="btn sm" data-act="recite-size" data-d="-2">A−</button>' +
       '    <button class="btn sm" data-act="recite-size" data-d="2">A+</button>' +
@@ -3580,8 +4214,11 @@ CD.validatePackage = function (obj) {
       '    <input type="range" min="2" max="20" value="' + (R.speed || 8) + '" id="rvSpeed" title="自动滚动速度">' +
       '    <span class="sep"></span>' +
       '    <button class="btn sm' + (R.wave ? " on" : "") + '" data-act="recite-wave" id="rvWaveBtn">' + CD.icon("i-play") + "音浪" + (wave.live ? "·收音" : R.wave ? "·装饰" : "") + "</button>" +
-      '    <button class="btn sm" data-act="recite-pattern">' + CD.icon("i-sparkle") + (WAVE_PATTERNS[R.pattern || 0] || "光环") + "</button>" +
-      '    <span class="keys">← → 翻句 · 空格 下一句 · Esc 退出全屏</span>' +
+      '    <button class="btn sm" data-act="recite-pattern">' + CD.icon("i-sparkle") + (WAVE_PATTERNS[R.pattern || 0] || "音符") + "</button>" +
+      '    ' + (immersive ? "" : '<span class="keys">← → 翻句 · 空格 下一句</span>') +
+      (immersive
+        ? '<button class="btn sm primary rv-exit-in" data-act="recite-full">' + CD.icon("i-shrink") + "退出全屏</button>"
+        : "") +
       "  </div>" +
       "</div>" +
       (immersive ? '<button class="btn rv-exit" data-act="recite-full">' + CD.icon("i-shrink") + "退出投屏</button>" : "");
@@ -3589,6 +4226,18 @@ CD.validatePackage = function (obj) {
     paint();
     setImmersive(immersive);
     if (R.wave) waveStart();
+
+    // 换一篇：顶部条和全屏工具条各有一个下拉，选完直接切过去
+    ["#rvPickTop", "#rvPickCtl"].forEach(function (sel) {
+      const el = root.querySelector(sel);
+      if (!el) return;
+      el.addEventListener("change", function () {
+        CD.S.recite.articleId = el.value;
+        CD.S.recite.index = 0;
+        CD.save();
+        CD.render();
+      });
+    });
 
     const sp = root.querySelector("#rvSpeed");
     if (sp) sp.addEventListener("input", function () {
@@ -3610,6 +4259,7 @@ CD.validatePackage = function (obj) {
         lineEl.textContent = l[R.index];
       }
       lineEl.style.fontSize = (R.size || 38) + "px";
+      lineEl.classList.toggle("para", R.by === "paragraph");
       if (posEl) posEl.textContent = (R.index + 1) + " / " + Math.max(1, l.length);
       if (hintEl) hintEl.textContent = R.by === "paragraph" ? "一段一段" : "一句一句";
     }
@@ -3623,6 +4273,7 @@ CD.validatePackage = function (obj) {
     R.index = CD.clamp(R.index, 0, Math.max(0, l.length - 1));
     lineEl.textContent = l[R.index] || "";
     lineEl.style.fontSize = (R.size || 38) + "px";
+    lineEl.classList.toggle("para", R.by === "paragraph");
     if (posEl) posEl.textContent = (R.index + 1) + " / " + Math.max(1, l.length);
   }
 
@@ -4141,19 +4792,117 @@ CD.validatePackage = function (obj) {
   CD.actions["art-from-textbook"] = function () {
     const p = CD.activePackage();
     if (!p) { CD.toast("先去「教材资源」导入一个资源包", "warn"); return; }
-    let html = '<div class="hint" style="margin-bottom:10px">勾几课，一起变成带背文章（会按课文/单词/句子拼好正文）。</div>';
+    let html = '<div class="tb-pick-bar">' +
+      '<button class="btn sm" data-act="tb-pick-all">' + CD.icon("i-check") + "全选整本</button>" +
+      '<button class="btn sm ghost" data-act="tb-pick-none">清空</button>' +
+      '<button class="btn sm ghost" data-act="tb-pick-foldall">全部收起</button>' +
+      '<span class="tb-pick-cnt" data-pickcnt="1">已选 0 课</span>' +
+      "</div>" +
+      '<div class="hint" style="margin-bottom:10px">勾几课，一起变成带背文章（会按课文/单词/句子拼好正文）。点单元标题那一行可以收起/展开这一单元。</div>';
+    const fold = CD._tbFold = {};
     (p.data.units || []).forEach(function (u, ui) {
-      html += '<div style="font-weight:700;font-size:13px;margin:10px 0 6px;color:var(--accent-deep)">' + CD.esc(u.name) + "</div>";
+      const n = (u.lessons || []).length;
+      html += '<div class="tb-pick-unit" data-act="tb-pick-fold" data-u="' + ui + '" title="点这一行收起/展开本单元">' +
+        '<span class="chev">' + CD.icon("i-next") + "</span>" +
+        '<span class="tb-pick-uname">' + CD.esc(u.name) + "</span>" +
+        (n ? '<button class="btn sm ghost" data-act="tb-pick-unit" data-u="' + ui + '">全选本单元</button>' +
+          '<span class="tb-pick-ucnt" data-ucnt="' + ui + '">0/' + n + "</span>" : "") +
+        "</div>" +
+        '<div class="tb-pick-kids" data-kids="' + ui + '">';
       (u.lessons || []).forEach(function (l, li) {
-        const body = (l.sentences || []).join("\n") || (l.words || []).join("\n");
         html += '<label class="pkg" style="cursor:pointer">' +
-          '<input type="checkbox" data-tb="' + ui + "-" + li + '" style="width:18px;height:18px;accent-color:var(--accent-deep)">' +
+          '<input type="checkbox" data-tb="' + ui + "-" + li + '" data-u="' + ui + '" style="width:18px;height:18px;accent-color:var(--accent-deep)">' +
           '<div style="flex:1"><div class="pkg-name">' + CD.esc(l.name) + "</div>" +
           '<div class="pkg-meta">' + (l.sentences && l.sentences.length ? l.sentences.length + " 句" : (l.words || []).length + " 个词") + "</div></div></label>";
       });
+      html += "</div>";
     });
     html += '<div class="row" style="margin-top:12px"><button class="btn primary" data-act="art-from-tb-ok">' + CD.icon("i-check") + "把这些加进带背" + "</button></div>";
     CD.modal({ title: "从教材批量选课文", wide: true, body: html });
+    const mb = document.querySelector(".modal-body");
+    if (mb) {
+      mb.style.paddingTop = "0";   // 让顶部全选条贴着弹窗顶边吸住
+      mb.addEventListener("change", function (e) {
+        if (e.target && e.target.getAttribute && e.target.getAttribute("data-tb")) CD.tbPickSync();
+      });
+    }
+    CD.tbPickSync();
+    CD.tbFoldSync();
+  };
+
+  /* 全选条的计数与按钮文案（全选 ↔ 取消） */
+  CD.tbPickSync = function () {
+    const all = CD.$$("[data-tb]");
+    const sel = all.filter(function (b) { return b.checked; });
+    const cnt = document.querySelector("[data-pickcnt]");
+    if (cnt) cnt.textContent = "已选 " + sel.length + " / " + all.length + " 课";
+    const allBtn = document.querySelector('[data-act="tb-pick-all"]');
+    if (allBtn) allBtn.innerHTML = (all.length && sel.length === all.length) ? "取消全选" : CD.icon("i-check") + "全选整本";
+    const map = {};
+    all.forEach(function (b) {
+      const u = b.getAttribute("data-u");
+      if (!map[u]) map[u] = { n: 0, k: 0 };
+      map[u].n++;
+      if (b.checked) map[u].k++;
+    });
+    Object.keys(map).forEach(function (u) {
+      const cEl = document.querySelector('[data-ucnt="' + u + '"]');
+      if (cEl) cEl.textContent = map[u].k + "/" + map[u].n;
+      const bEl = document.querySelector('[data-act="tb-pick-unit"][data-u="' + u + '"]');
+      if (bEl) bEl.textContent = (map[u].n && map[u].k === map[u].n) ? "取消本单元" : "全选本单元";
+    });
+  };
+
+  CD.actions["tb-pick-all"] = function () {
+    const all = CD.$$("[data-tb]");
+    const on = all.length && all.every(function (b) { return b.checked; });
+    all.forEach(function (b) { b.checked = !on; });
+    CD.tbPickSync();
+  };
+
+  CD.actions["tb-pick-none"] = function () {
+    CD.$$("[data-tb]").forEach(function (b) { b.checked = false; });
+    CD.tbPickSync();
+  };
+
+  CD.actions["tb-pick-unit"] = function (el) {
+    const u = el.getAttribute("data-u");
+    const list = CD.$$("[data-tb]").filter(function (b) { return b.getAttribute("data-u") === u; });
+    const on = list.length && list.every(function (b) { return b.checked; });
+    list.forEach(function (b) { b.checked = !on; });
+    CD.tbPickSync();
+  };
+
+  /* 单元折叠：点单元标题行收起/展开；顶栏可一键全部收起/展开 */
+  CD.tbFoldSync = function () {
+    const kids = CD.$$("[data-kids]");
+    const closed = kids.filter(function (k) { return k.classList.contains("hide"); }).length;
+    const btn = document.querySelector('[data-act="tb-pick-foldall"]');
+    if (btn) btn.textContent = (kids.length && closed === kids.length) ? "全部展开" : "全部收起";
+  };
+
+  CD.actions["tb-pick-fold"] = function (el) {
+    const u = el.getAttribute("data-u");
+    const st = CD._tbFold || (CD._tbFold = {});
+    st[u] = !st[u];
+    el.classList.toggle("closed", !!st[u]);
+    const kids = document.querySelector('[data-kids="' + u + '"]');
+    if (kids) kids.classList.toggle("hide", !!st[u]);
+    CD.tbFoldSync();
+  };
+
+  CD.actions["tb-pick-foldall"] = function () {
+    const kids = CD.$$("[data-kids]");
+    const allClosed = kids.length && kids.every(function (k) { return k.classList.contains("hide"); });
+    const st = CD._tbFold || (CD._tbFold = {});
+    kids.forEach(function (k) {
+      const u = k.getAttribute("data-kids");
+      st[u] = !allClosed;
+      k.classList.toggle("hide", !allClosed);
+      const row = document.querySelector('[data-act="tb-pick-fold"][data-u="' + u + '"]');
+      if (row) row.classList.toggle("closed", !allClosed);
+    });
+    CD.tbFoldSync();
   };
 
   CD.actions["art-from-tb-ok"] = function () {
@@ -4377,7 +5126,9 @@ CD.validatePackage = function (obj) {
       '<div class="split side">' +
       '  <div class="panel"><div class="panel-head"><div class="panel-title">' +
       CD.icon("i-box") + (pkg ? CD.esc(pkg.manifest.name) : "没有资源包") + "</div>" +
-      (pkg ? '<span class="badge">v' + CD.esc(pkg.manifest.version || "1.0") + "</span>" : "") + "</div>" +
+      (pkg ? '<span class="badge">v' + CD.esc(pkg.manifest.version || "1.0") + "</span>" : "") +
+      (pkg ? '<button class="btn sm ghost" data-act="tb-all" title="一键展开或收起所有单元">' + CD.icon("i-expand") +
+        (Object.keys(S.textbook.open || {}).length ? "全部收起" : "全部展开") + "</button>" : "") + "</div>" +
       '    <div class="panel-body" id="pkgBody"></div></div>' +
       '  <div class="panel"><div class="panel-head"><div class="panel-title">' + CD.icon("i-folder") + "已装的资源包</div></div>" +
       '    <div class="panel-body" id="pkgList" style="max-height:60vh;overflow:auto"></div></div>' +
@@ -4410,29 +5161,90 @@ CD.validatePackage = function (obj) {
       '<div><div class="label">学科 / 版本</div><div style="font-weight:600">' +
       CD.esc([m.subject, m.publisher].filter(Boolean).join(" · ") || "—") + "</div></div>" +
       "</div>";
+    /* v2.9：单元 → 课 → 单词/句子，三层折叠；展开状态存在 S.textbook.open 里 */
+    const openMap = (S.textbook.open = S.textbook.open || {});
+    html += '<div class="tb-tree">';
     (pkg.units || []).forEach(function (u, ui) {
-      html += '<div style="margin-bottom:14px">' +
-        '<div style="font-weight:700;font-size:13.5px;margin-bottom:8px;color:var(--accent-deep)">' + CD.esc(u.name) + "</div>";
-      (u.lessons || []).forEach(function (l, li) {
-        html += '<div class="pkg" style="align-items:flex-start">' +
-          '<div class="pkg-ico">' + CD.icon("i-file") + "</div>" +
-          '<div style="flex:1;min-width:0"><div class="pkg-name">' + CD.esc(l.name) + "</div>" +
-          '<div class="pkg-meta">' +
-          (l.words && l.words.length ? "单词 " + l.words.length + " · " : "") +
-          (l.sentences && l.sentences.length ? "句子 " + l.sentences.length : "") + "</div>" +
-          (l.words && l.words.length ? '<div class="chips" style="margin-top:6px">' + l.words.map(function (w) { return '<span class="chip">' + CD.esc(w) + "</span>"; }).join("") + "</div>" : "") +
-          "</div>" +
+      const lessons = u.lessons || [];
+      let wc = 0, sc = 0;
+      lessons.forEach(function (l) { wc += (l.words || []).length; sc += (l.sentences || []).length; });
+      const uk = "u" + ui, uOpen = !!openMap[uk];
+      html +=
+        '<div class="tb-row lv1' + (uOpen ? "" : " closed") + '" data-act="tb-node" data-key="' + uk + '"' +
+        ' title="点一下' + (uOpen ? "折叠" : "展开") + '「' + CD.esc(u.name) + '」">' +
+        '<svg class="chev"><use href="#i-next"/></svg>' +
+        '<span class="tb-name">' + CD.esc(u.name) + "</span>" +
+        '<span class="tb-meta">' + lessons.length + " 课 · " + wc + " 词 · " + sc + " 句</span>" +
+        "</div>" +
+        '<div class="tb-kids"' + (uOpen ? "" : " hidden") + ">";
+      lessons.forEach(function (l, li) {
+        const words = l.words || [], sents = l.sentences || [];
+        const lk = uk + "l" + li, lOpen = !!openMap[lk];
+        html +=
+          '<div class="tb-row lv2' + (lOpen ? "" : " closed") + '" data-act="tb-node" data-key="' + lk + '"' +
+          ' title="点一下' + (lOpen ? "折叠" : "展开") + '「' + CD.esc(l.name) + '」">' +
+          '<svg class="chev"><use href="#i-next"/></svg>' +
+          '<span class="tb-name">' + CD.esc(l.name) + "</span>" +
+          '<span class="tb-meta">' +
+          (words.length ? "单词 " + words.length : "") +
+          (words.length && sents.length ? " · " : "") +
+          (sents.length ? "句子 " + sents.length : "") + "</span>" +
           '<button class="btn sm" data-act="pkg-to-early" data-u="' + ui + '" data-l="' + li + '">生成早读</button>' +
-          "</div>";
+          "</div>" +
+          '<div class="tb-kids"' + (lOpen ? "" : " hidden") + "><div class=\"tb-leaf\">" +
+          '<div class="tb-sub one">单词 · ' + words.length + "</div>" +
+          (words.length
+            ? '<div class="chips">' + words.map(function (w) { return '<span class="chip">' + CD.esc(w) + "</span>"; }).join("") + "</div>"
+            : '<div class="tb-empty">这一课还没有单词</div>') +
+          '<div class="tb-sub">句子 · ' + sents.length + "</div>" +
+          (sents.length
+            ? '<ol class="tb-sent">' + sents.map(function (s) { return "<li>" + CD.esc(s) + "</li>"; }).join("") + "</ol>"
+            : '<div class="tb-empty">这一课还没有句子</div>') +
+          "</div></div>";
       });
+      if (!lessons.length) html += '<div class="tb-empty" style="padding:2px 0 10px 12px">这个单元还没有课</div>';
       html += "</div>";
     });
+    html += "</div>";
     body.innerHTML = html;
+  };
+
+  /* 一层的展开 / 收起（单元和课共用） */
+  CD.actions["tb-node"] = function (el) {
+    const kid = el.nextElementSibling;
+    const key = el.getAttribute("data-key");
+    const closed = el.classList.toggle("closed");
+    if (kid) kid.hidden = closed;
+    el.title = "点一下" + (closed ? "展开" : "折叠");
+    const M = (CD.S.textbook.open = CD.S.textbook.open || {});
+    if (closed) delete M[key]; else M[key] = 1;
+    CD.save();
+  };
+
+  /* 一键展开 / 一键收起 */
+  CD.actions["tb-all"] = function (el) {
+    const panel = el.closest(".panel");
+    if (!panel) return;
+    const kids = panel.querySelectorAll(".tb-kids");
+    const rows = panel.querySelectorAll(".tb-row");
+    let anyOpen = false;
+    Array.prototype.forEach.call(kids, function (k) { if (!k.hidden) anyOpen = true; });
+    const M = (CD.S.textbook.open = {});
+    Array.prototype.forEach.call(kids, function (k) { k.hidden = anyOpen; });
+    Array.prototype.forEach.call(rows, function (r) {
+      const k = r.getAttribute("data-key");
+      r.classList.toggle("closed", anyOpen);
+      r.title = "点一下" + (anyOpen ? "展开" : "折叠");
+      if (anyOpen) delete M[k]; else M[k] = 1;
+    });
+    el.innerHTML = CD.icon("i-expand") + (anyOpen ? "全部展开" : "全部收起");
+    CD.save();
   };
 
   CD.actions["pkg-use"] = function (el) {
     CD.S.textbook.activeId = el.getAttribute("data-id");
     CD.S.textbook.picks = { unit: 0, lesson: 0 };
+    CD.S.textbook.open = {};
     CD.save(); CD.render();
     CD.toast("已切换资源包", "ok");
   };
@@ -5133,7 +5945,6 @@ CD.validatePackage = function (obj) {
       return [
         { id: CD.uid("card"), type: "notice", title: "今日备课", icon: "i-bookopen", w: 7, h: 3, data: { text: "· 第 2 课时：生字词\n· 准备课件 P12–P18\n· 打印小练习" } },
         { id: CD.uid("card"), type: "timetable", title: "课程表", icon: "i-list", w: 5, h: 3, data: {} },
-        { id: CD.uid("card"), type: "app", title: "教师工作台", icon: "i-grid", w: 3, h: 2, data: { appId: "app_teacher" } },
         { id: CD.uid("card"), type: "notice", title: "备课清单", icon: "i-check", w: 5, h: 2, data: { text: "教材 ✓  课件  ☐  练习  ☐  教具  ☐" } },
         { id: CD.uid("card"), type: "quote", title: "每日一句", icon: "i-sparkle", w: 4, h: 2, data: { text: "学而不思则罔，思而不学则殆。" } }
       ];
@@ -5373,7 +6184,7 @@ CD.validatePackage = function (obj) {
     "<p>面向中小学教师的<strong>数字化教室桌面</strong>：打开就是教室那台电脑的桌面，早上第一件事——早读任务，就摆在正中间。左边是导航，桌面上的卡片可以随便拖、随便改大小。</p>" +
     "<h3>每天怎么用</h3>" +
     "<ol><li><strong>早读中心</strong>：写今天要读的东西，存下来；点「送进带背」。</li>" +
-    "<li><strong>早读打卡</strong>：点名字就打卡，已打卡的会显示几点打的；可以抽一个还没打的、生成截图、把今天存档。</li>" +
+    "<li><strong>早读打卡</strong>：点名字就打卡，已打卡的会显示几点打的；可以抽一个还没打的、生成截图、把今天存档（同一天能存很多份，存的时候写个备注）；历史里能查看、点名字改、也能删——今天这条和存好的每一份都能点名字改、也都能删。</li>" +
     "<li><strong>全班带背</strong>：投到教室大屏上，一句一句念；音浪会跟着全班的读书声起伏（点开先动，允许麦克风后才真收音）；全屏后控制栏移上去才出来。</li>" +
     "<li><strong>个人背</strong>：先听示范（TTS），再跟读，够分了自动过关，同时记进今天的打卡。</li>" +
     "<li><strong>扫码投屏</strong>（左边「教室」里）：把这篇课文做成二维码，手机扫了就在手机上打开同一篇；带背页右上也有「投到手机」直达。</li>" +
