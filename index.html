@@ -266,7 +266,7 @@ svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .card-ico{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent-deep);flex:0 0 auto}
 .card-ico svg{width:14px;height:14px}
 .card-title{font-size:calc(13.5px * var(--cf,1));font-weight:700;letter-spacing:.2px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.card-tools{display:flex;gap:2px;opacity:0;transition:opacity .16s}
+.card-tools{display:flex;gap:2px;opacity:.55;transition:opacity .16s}
 .card:hover .card-tools{opacity:1}
 .card-body{flex:1;min-height:0;overflow:auto;font-size:calc(13px * var(--cf,1));color:var(--ink-2)}
 .card-body::-webkit-scrollbar{width:8px}
@@ -511,7 +511,7 @@ table.sheet td input:focus{background:var(--accent-soft);border-radius:6px}
 .app-name{font-size:13.5px;font-weight:700;color:var(--ink)}
 .app-desc{font-size:11.5px;color:var(--ink-3);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .app-cat{font-size:10.5px;color:var(--accent-deep);background:var(--accent-soft);padding:2px 7px;border-radius:6px;align-self:flex-start}
-.app-tile .tile-tools{position:absolute;top:10px;right:10px;display:flex;gap:2px;opacity:0;transition:opacity .16s}
+.app-tile .tile-tools{position:absolute;top:10px;right:10px;display:flex;gap:2px;opacity:.5;transition:opacity .16s}
 .app-tile:hover .tile-tools{opacity:1}
 
 /* ---------- 小游戏 ---------- */
@@ -746,6 +746,12 @@ body.immersive .rv-pick{height:34px;max-width:220px}
 
 /* 沉浸式（投屏全屏） */
 body.immersive{overflow:hidden}
+body.castmode{overflow:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+body.castmode #topbar,
+body.castmode #rail{display:none!important}
+body.castmode #shell{padding:0;gap:0}
+body.castmode #body{grid-template-columns:minmax(0,1fr);gap:0}
+body.castmode #stage{padding:0;overflow:visible}
 body.immersive #topbar,
 body.immersive #rail{display:none!important}
 body.immersive #shell{padding:0;gap:0}
@@ -5404,7 +5410,7 @@ CD.validatePackage = function (obj) {
       '<div class="app-grid">' +
       list.map(function (a) {
         return '<div class="app-tile" data-act="open-app" data-app="' + a.id + '">' +
-          '<div class="tile-tools">' +
+          '<div class="tile-tools" data-act="noop">' +
           '<button class="icon-btn sm" data-act="app-edit" data-id="' + a.id + '" title="编辑">' + CD.icon("i-edit") + "</button>" +
           '<button class="icon-btn sm danger" data-act="app-del" data-id="' + a.id + '" title="删除">' + CD.icon("i-trash") + "</button></div>" +
           '<div class="app-ico">' + CD.icon(a.icon) + "</div>" +
@@ -5415,11 +5421,12 @@ CD.validatePackage = function (obj) {
       }).join("") + "</div>" +
       (!S.apps.length ? '<div class="empty">' + CD.icon("i-grid") + "<b>还没有应用</b><div>点右上角添加</div></div>" : "");
 
-    // 阻止编辑按钮冒泡到 tile
-    body.querySelectorAll(".tile-tools").forEach(function (t) {
-      t.addEventListener("click", function (e) { e.stopPropagation(); });
-    });
+    // 编辑/删除按钮靠 document 上的点击委托派发，这里千万别 stopPropagation，
+    // 一拦事件就传不到委托层，按钮会"点了没反应"（v3.9 之前的老毛病）。
+    // 按钮区空白处的点击由 .tile-tools 上的 data-act="noop" 吃掉，不会误开应用。
   };
+
+  CD.actions["noop"] = function () { };
 
   CD.actions["app-tab"] = function (el) {
     CD.S.ui.appTab = el.getAttribute("data-t");
@@ -6341,13 +6348,14 @@ CD.validatePackage = function (obj) {
 
   /* ================= 电脑端：接收手机推送 ================= */
   let esIn = null, castState = "off", lastFrom = "";
+  let castSkipAuto = false;   // 手动点过「停止接收」就不再自动开
 
   function setState(s) {
     castState = s;
     const box = document.getElementById("castState");
     if (!box) return;
     const map = {
-      off: ["未开", "mute"], connecting: ["连接中…", "warn"], on: ["手机已连上", "ok"],
+      off: ["未开", "mute"], connecting: ["连接中…", "warn"], open: ["已开，等手机", "warn"], on: ["手机已连上", "ok"],
       wait: ["等手机连…", "warn"], unsupported: ["浏览器不支持", "err"], error: ["连不上", "err"]
     };
     const v = map[s] || map.off;
@@ -6421,6 +6429,7 @@ CD.validatePackage = function (obj) {
 
   /* ================= 视图：扫码投屏 ================= */
   CD.views.tuoping = function (root) {
+    if (!esIn && !castSkipAuto) startReceive();   // 进这页就自动开着接收，不用手点
     const tab = CD.S.ui.castTab === "view" ? "view" : "push";
     const room = CD.CH.room();
     const art = CD.activeArticle();
@@ -6483,9 +6492,9 @@ CD.validatePackage = function (obj) {
       '    <div class="row" style="margin-bottom:12px"><span class="badge" id="castState">未开</span>' +
       '      <span class="hint">房间号 <b style="letter-spacing:1px">' + CD.esc(room) + "</b></span></div>" +
       '    <div class="hint" style="line-height:1.9;margin-bottom:12px">' +
-      "      ① 点右上角「开启接收」<br>" +
-      "      ② 手机扫这个码（微信/相机都行）<br>" +
-      "      ③ 手机上点一篇课文，这台电脑马上大字显示<br>" +
+      "      ① 手机扫这个码（微信/相机都行）<br>" +
+      "      ② 手机上从下拉里挑一篇，点「投到电脑」<br>" +
+      "      ③ 这台电脑马上大字显示<br>" +
       "      手机那个页面还能遥控上一句／下一句" +
       "    </div>" +
       '    <div class="row"><button class="btn sm" data-act="cast-copylink">' + CD.icon("i-link") + "复制手机地址</button>" +
@@ -6515,8 +6524,9 @@ CD.validatePackage = function (obj) {
     CD.render();
   };
   CD.actions["cast-toggle"] = function () {
-    if (esIn) { stopReceive(); CD.toast("接收停了", "ok"); }
+    if (esIn) { castSkipAuto = true; stopReceive(); CD.toast("接收停了，下次进这页不会自己开", "ok", 3400); }
     else {
+      castSkipAuto = false;
       if (location.protocol === "file:") {
         CD.toast("本地文件也能试，但手机要用网页地址才扫得开", "warn", 4000);
       }
@@ -6573,7 +6583,7 @@ CD.validatePackage = function (obj) {
     const app = document.getElementById("shell");
     const splash = document.getElementById("splash");
     if (splash) splash.classList.add("off");
-    document.body.classList.add("immersive");
+    document.body.classList.add("castmode");
     let esM = null, list = [], state = "wait";
 
     app.innerHTML =
@@ -6589,7 +6599,13 @@ CD.validatePackage = function (obj) {
       "  </div>" +
       "</div></div>" +
       '<div class="panel" style="margin-top:12px"><div class="panel-head"><div class="panel-title">' + CD.icon("i-bookopen") + '选一篇投上去</div></div>' +
-      '<div class="panel-body" id="mList"><div class="empty">等电脑把课文发过来…</div></div></div>' +
+      '<div class="panel-body">' +
+      '  <select class="select" id="mSel"><option value="">等电脑把课文发过来…</option></select>' +
+      '  <div class="row" style="margin-top:10px;gap:8px">' +
+      '    <button class="btn primary" data-m="pushsel">' + CD.icon("i-upload") + "投到电脑</button>" +
+      '    <button class="btn sm ghost" data-m="relist" style="margin-left:auto">重新拉列表</button>' +
+      '  </div>' +
+      '</div></div>' +
       '<div class="panel" style="margin-top:12px"><div class="panel-head"><div class="panel-title">' + CD.icon("i-edit") + "或者贴一段字</div></div>" +
       '<div class="panel-body">' +
       '  <textarea class="textarea" id="mText" placeholder="贴一段要显示的字（约 1300 字以内）" style="min-height:110px"></textarea>' +
@@ -6597,22 +6613,29 @@ CD.validatePackage = function (obj) {
       '  <span class="hint" id="mTip"></span></div>' +
       "</div></div></div></main>";
 
-    const listBox = document.getElementById("mList");
+    const selBox = document.getElementById("mSel");
     const stEl = document.getElementById("mState");
 
     function setM(s) { state = s; if (stEl) stEl.textContent = s === "on" ? "电脑在线" : s === "wait" ? "等电脑…" : "连接中…"; }
 
     function paintList() {
-      if (!listBox) return;
-      if (!list.length) { listBox.innerHTML = '<div class="empty">等电脑把课文发过来…</div>'; return; }
-      listBox.innerHTML = '<div style="display:flex;flex-direction:column;gap:8px">' +
-        list.map(function (a) {
-          return '<button class="pkg" data-show="' + CD.esc(a.id) + '" style="text-align:left;width:100%">' +
-            '<div class="pkg-ico">' + CD.icon("i-bookopen") + "</div>" +
-            '<div style="flex:1;min-width:0"><div class="pkg-name">' + CD.esc(a.name) + "</div>" +
-            '<div class="pkg-meta">' + CD.esc(a.sub || "") + (a.n ? " · " + a.n + " 句" : "") + "</div></div>" +
-            '<span class="badge">投</span></button>';
-        }).join("") + "</div>";
+      if (!selBox) return;
+      if (!list.length) { selBox.innerHTML = '<option value="">等电脑把课文发过来…</option>'; return; }
+      var groups = {}, order = [];
+      list.forEach(function (a) {
+        var g = String(a.sub || "").split(" · ")[0] || "其它";
+        if (!groups[g]) { groups[g] = []; order.push(g); }
+        groups[g].push(a);
+      });
+      var h = "";
+      order.forEach(function (g) {
+        h += '<optgroup label="' + CD.esc(g) + '">';
+        groups[g].forEach(function (a) {
+          h += '<option value="' + CD.esc(a.id) + '">' + CD.esc(a.name) + (a.n ? "　" + a.n + " 句" : "") + "</option>";
+        });
+        h += "</optgroup>";
+      });
+      selBox.innerHTML = h;
     }
 
     function send(obj) { return CD.CH.publish(room + "s", obj); }
@@ -6622,18 +6645,22 @@ CD.validatePackage = function (obj) {
     }, function (s) { setM(s === "open" ? "on" : s === "unsupported" ? "unsupported" : "wait"); });
 
     send({ t: "hello" });
+    [2500, 6000].forEach(function (d) {
+      setTimeout(function () { if (!list.length) send({ t: "hello" }); }, d);
+    });
 
     app.addEventListener("click", function (ev) {
-      const showBtn = ev.target.closest("[data-show]");
-      if (showBtn) {
-        const id = showBtn.getAttribute("data-show");
-        send({ t: "show", id: id });
-        if (stEl) stEl.textContent = "已投上去";
-        return;
-      }
       const m = ev.target.closest("[data-m]");
       if (!m) return;
       const k = m.getAttribute("data-m");
+      if (k === "pushsel") {
+        const sv = selBox ? selBox.value : "";
+        if (!sv) { if (stEl) stEl.textContent = "先选一篇"; return; }
+        send({ t: "show", id: sv });
+        if (stEl) stEl.textContent = "已投上去";
+        return;
+      }
+      if (k === "relist") { send({ t: "hello" }); if (stEl) stEl.textContent = "正在重新拉…"; return; }
       if (k === "prev" || k === "next" || k === "home") send({ t: k });
       if (k === "send") {
         const ta = document.getElementById("mText");
