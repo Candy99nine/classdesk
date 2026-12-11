@@ -1,4 +1,13 @@
 <!doctype html>
+<!--
+ClassDesk v4.6 · 2026-12-11
+两处改动，都为了少点几步：
+· 名单：不再只能选文件，「导入名单」直接把名字粘进去（一行一个，带学号的自动去掉），也能追加
+· 备份：设置里改成「复制备份 / 粘贴恢复」的一段文字，存微信收藏就行；
+  也认「班级打卡」那个网页的备份，粘进来名单直接变成这里的班级
+其他跟 v4.5 一样：两栏打卡、防手快、截图 3 列换行不漏人、早读中心打字即同步桌面卡、
+生成任务先确认、「送进带背」只留一篇《今日早读》、带背速度标字、翻页笔提示常显。
+-->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -735,7 +744,37 @@ body.immersive .rv-body{padding-bottom:150px}
 .rv-ctrl .sep{width:1px;height:22px;background:var(--line-2);margin:0 4px}
 .rv-ctrl .keys{margin-left:auto;font-size:11px;color:var(--ink-3);letter-spacing:.4px}
 .rv-ctrl input[type=range]{width:110px;accent-color:var(--accent-deep)}
+.rv-ctrl .rv-speed{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto}
+.rv-ctrl .rv-lbl{font-size:11.5px;color:var(--ink-3);margin-right:2px}
 .rv-ctrl .on{background:var(--accent-soft);border-color:rgba(143,174,150,.6);color:var(--accent-deep)}
+/* v4.3 全屏投屏：翻页键做大，讲台上不用瞄着点 */
+body.immersive .rv-ctrl{gap:8px;padding:10px 14px}
+body.immersive .rv-ctrl .btn.sm{height:44px;padding:0 18px;font-size:15px;border-radius:12px}
+body.immersive .rv-ctrl .btn.sm svg{width:16px;height:16px}
+body.immersive .rv-ctrl [data-act="recite-prev"],
+body.immersive .rv-ctrl [data-act="recite-next"]{
+  height:54px;min-width:132px;padding:0 22px;border-radius:15px;
+  font-size:19px;font-weight:700;letter-spacing:1px;justify-content:center;
+}
+body.immersive .rv-ctrl [data-act="recite-next"]{
+  background:linear-gradient(180deg,#93B29A,#7C9C84);color:#fff;border-color:transparent;
+  box-shadow:0 8px 20px rgba(95,133,112,.34);
+}
+body.immersive .rv-ctrl [data-act="recite-next"]:active{transform:scale(.97)}
+body.immersive .rv-ctrl .rv-exit-in{height:46px;font-size:15px;margin-left:0}
+body.immersive .rv-ctrl .keys{margin-left:0}
+body.immersive .rv-pick{height:44px;max-width:240px}
+/* 全屏时舞台左右两侧留热区：手点/触屏也能翻句 */
+.rv-zone{
+  position:absolute;top:0;bottom:0;width:8%;min-width:64px;z-index:5;
+  display:none;border:0;padding:0;background:transparent;cursor:pointer;
+  color:var(--accent-deep);opacity:.38;transition:opacity .2s,background .2s;
+}
+body.immersive .rv-zone{display:grid;place-items:center}
+.rv-zone.left{left:0;border-radius:0 20px 20px 0;background:linear-gradient(to right,rgba(143,174,150,.14),transparent)}
+.rv-zone.right{right:0;border-radius:20px 0 0 20px;background:linear-gradient(to left,rgba(143,174,150,.14),transparent)}
+.rv-zone:hover{opacity:.9;background:rgba(143,174,150,.16)}
+.rv-zone svg{width:34px;height:34px}
 /* 带背时「换一篇」下拉：跟旁边的按钮一个尺寸 */
 .rv-pick{height:32px;max-width:200px;font-size:12.5px;padding:0 28px 0 10px;border-radius:10px}
 body.immersive .rv-pick{height:34px;max-width:220px}
@@ -762,7 +801,7 @@ body.immersive .view-head{display:none}
 body.immersive .rv{gap:0;height:100vh}
 body.immersive .rv-stage{border-radius:0;border:0;box-shadow:none;flex:1;min-height:0}
 body.immersive .rv-ctrl{
-  position:fixed;left:50%;bottom:18px;transform:translateX(-50%);
+  position:fixed;left:16px;right:16px;bottom:18px;transform:none;justify-content:center;
   z-index:60;opacity:0;pointer-events:none;
   box-shadow:var(--sh-2);backdrop-filter:blur(10px);
 }
@@ -2300,7 +2339,7 @@ CD.validatePackage = function (obj) {
       if (!f) return;
       e.preventDefault();
       if (/\.json$/i.test(f.name)) { CD.actions["import-backup-file"] && CD.actions["import-backup-file"](f); }
-      else CD.toast("这个格式我不认，可以去「设置 → 恢复备份」里手动选文件", "warn");
+      else CD.toast("这个格式我不认，可以去「设置 → 备份 / 恢复」里把备份文字粘回来", "warn");
     });
   };
 
@@ -2971,9 +3010,13 @@ CD.validatePackage = function (obj) {
     const title = root.querySelector("#erTitle");
     const text = root.querySelector("#erText");
     const state = root.querySelector("#erState");
-    function mark() { if (state) { state.textContent = "改动已保存"; setTimeout(function () { state.textContent = ""; }, 1400); } }
+    function mark() { if (state) { state.textContent = "已保存 · 桌面卡同步了"; setTimeout(function () { state.textContent = ""; }, 1600); } }
+    function syncCard() {
+      const ca = S.cards.filter(function (c) { return c.type === "task"; })[0];
+      if (ca) ca.data.text = S.earlyRead.text || "";
+    }
     title.addEventListener("input", function () { S.earlyRead.title = title.value; CD.saveSoon(); mark(); });
-    text.addEventListener("input", function () { S.earlyRead.text = text.value; CD.saveSoon(); mark(); });
+    text.addEventListener("input", function () { S.earlyRead.text = text.value; syncCard(); CD.saveSoon(); mark(); });
 
     const pu = root.querySelector("#pickUnit");
     const pl = root.querySelector("#pickLesson");
@@ -3005,7 +3048,7 @@ CD.validatePackage = function (obj) {
     CD.toast("早读任务已保存", "ok");
   };
 
-  CD.actions["early-from-lesson"] = function () {
+  CD.actions["early-from-lesson"] = async function () {
     const S = CD.S;
     const tpl = CD.activePackage();
     const pkg = tpl ? tpl.data : CD.DEFAULT_TEXTBOOK;
@@ -3018,6 +3061,10 @@ CD.validatePackage = function (obj) {
     if (l.words && l.words.length) lines.push("单词跟读：" + l.words.join(" / "));
     if (l.sentences && l.sentences.length) l.sentences.forEach(function (s, i) { lines.push((i + 1) + ". " + s); });
     lines.push("二、齐读两遍，注意停顿和尾音。");
+    if ((S.earlyRead.text || "").trim()) {
+      const ok = await CD.confirm("会用这一课重新写早读任务，你现在写的这些字会被顶掉。要换吗？", "换掉重写");
+      if (!ok) return;
+    }
     S.earlyRead.title = u.name + " · " + l.name;
     S.earlyRead.text = lines.join("\n");
     S.earlyRead.imageId = S.earlyRead.imageId || "";
@@ -3032,14 +3079,17 @@ CD.validatePackage = function (obj) {
     const S = CD.S;
     const text = (CD.$("#erText") || {}).value || S.earlyRead.text;
     if (!text || !text.trim()) { CD.toast("任务还是空的", "warn"); return; }
-    const name = "今日早读 · " + CD.ymd();
+    // v4.4+：只留一篇「今日早读」，每天覆盖内容，不再一天堆一篇
+    const name = "今日早读";
     let art = S.articles.filter(function (a) { return a.name === name; })[0];
     if (!art) {
       art = { id: CD.uid("art"), name: name, subject: "早读", grade: S.school.className, textbook: "", fav: false, content: text };
       S.articles.unshift(art);
     } else {
       art.content = text;
+      art.grade = S.school.className;
     }
+    art.textbook = CD.dateLabel();
     S.recite.articleId = art.id;
     S.recite.index = 0;
     S.earlyRead.text = text;
@@ -3174,6 +3224,7 @@ CD.validatePackage = function (obj) {
       '<button class="btn" data-act="ck-shot">' + CD.icon("i-image") + "生成截图</button>" +
       '<button class="btn" data-act="ck-save" title="同一天可以存很多份，存的时候写个备注">' + CD.icon("i-save") + "存档今天</button>" +
       '<button class="btn" data-act="ck-history">' + CD.icon("i-list") + "历史记录</button>" +
+      '<button class="btn soft" data-act="go" data-view="recite">' + CD.icon("i-bookopen") + "打完去带背</button>" +
       '<button class="btn danger" data-act="ck-reset">' + CD.icon("i-restore") + "重新开始</button>" +
       "</div></div>" +
       '<div class="ck-wrap' + (waveOn ? " wave-on" : "") + '">' +
@@ -3249,6 +3300,11 @@ CD.validatePackage = function (obj) {
   }
 
   CD.actions["ck-toggle"] = function (el) {
+    // v4.5 防手快：名字会跳到右边，这一格空了、后面的往前补——
+    // 所以 260ms 内不接第二下，免得手快点到了别的孩子。
+    const now = Date.now();
+    if (now < (CD._ckLock || 0)) return;
+    CD._ckLock = now + 260;
     const name = el.getAttribute("data-n");
     const ck = CD.ensureCheckin();
     if (ck.passed[name]) CD.markUnpassed(name);
@@ -3275,7 +3331,7 @@ CD.validatePackage = function (obj) {
     CD.save(); CD.render();
   };
 
-  CD.actions["ck-import"] = function () { CD.go("students"); };
+  CD.actions["ck-import"] = function () { CD.openRosterImport(); };
 
   /* v2.3 · 存档：同一天可以存很多份，每份带备注；历史里能看、能改、能删 */
   CD.actions["ck-save"] = async function () {
@@ -3684,61 +3740,78 @@ CD.validatePackage = function (obj) {
     if (!list.length) { CD.toast("名单是空的，先导入", "warn"); return; }
     const done = list.filter(function (n) { return ck.passed[n]; });
     const pending = list.filter(function (n) { return !ck.passed[n]; });
-    const W = 1080, H = 1350, PAD = 64;
+    // v4.4+：名字多列自动换行，多少人都不漏；画布高度跟着内容长
+    const W = 1080, PAD = 64, LH = 46, COLS = 3, CGAP = 22;
+    const barX = PAD + 48, barW = W - PAD * 2 - 96;
+    const colW = (barW - CGAP * (COLS - 1)) / COLS;
+    const rowsOf = function (n) { return Math.ceil(n / COLS); };
+    const blockH = function (rows) { return rows ? 54 + rows * LH + 34 : 0; };
+    const H = Math.max(1080, 60 + 422 + blockH(rowsOf(done.length)) + blockH(rowsOf(pending.length)) + 72);
     const cv = document.createElement("canvas");
     cv.width = W; cv.height = H;
     const g = cv.getContext("2d");
     const accent = getComputedStyle(document.body).getPropertyValue("--accent-deep").trim() || "#5F8570";
     g.fillStyle = "#FBF7F0"; g.fillRect(0, 0, W, H);
-    const cardY = 90, cardH = H - 180;
+    const cardY = 60, cardH = H - 120;
     g.fillStyle = "#FFFFFF";
     if (g.roundRect) { g.beginPath(); g.roundRect(PAD, cardY, W - PAD * 2, cardH, 36); g.fill(); }
     else g.fillRect(PAD, cardY, W - PAD * 2, cardH);
+
+    let y = cardY + 92;
     g.fillStyle = "#2E3D35";
     g.font = "700 46px 'Microsoft YaHei',sans-serif";
-    g.fillText("早读打卡", PAD + 48, cardY + 92);
+    g.fillText("早读打卡", barX, y);
+    y += 44;
     g.fillStyle = "#94A49A";
     g.font = "400 24px 'Microsoft YaHei',sans-serif";
-    g.fillText((cls ? cls.name : "") + " · " + CD.dateLabel(), PAD + 48, cardY + 136);
+    g.fillText((cls ? cls.name : "") + " · " + CD.dateLabel(), barX, y);
+
+    y += 160;
     g.fillStyle = accent;
-    g.font = "700 132px 'Bahnschrift','Microsoft YaHei',sans-serif";
-    g.fillText(String(done.length), PAD + 48, cardY + 300);
+    g.font = "700 120px 'Bahnschrift','Microsoft YaHei',sans-serif";
+    g.fillText(String(done.length), barX, y);
     const nw = g.measureText(String(done.length)).width;
     g.fillStyle = "#94A49A";
     g.font = "600 34px 'Microsoft YaHei',sans-serif";
-    g.fillText("/ " + list.length + " 人", PAD + 48 + nw + 18, cardY + 300);
-    const barX = PAD + 48, barY = cardY + 348, barW = W - PAD * 2 - 96, barH = 22;
+    g.fillText("/ " + list.length + " 人", barX + nw + 18, y);
+
+    y += 44;
     g.fillStyle = "#EDE7DA";
-    if (g.roundRect) { g.beginPath(); g.roundRect(barX, barY, barW, barH, 11); g.fill(); } else g.fillRect(barX, barY, barW, barH);
-    const pct = done.length / list.length;
+    if (g.roundRect) { g.beginPath(); g.roundRect(barX, y, barW, 22, 11); g.fill(); } else g.fillRect(barX, y, barW, 22);
+    const pct = list.length ? done.length / list.length : 0;
     g.fillStyle = accent;
-    if (g.roundRect) { g.beginPath(); g.roundRect(barX, barY, Math.max(22, barW * pct), barH, 11); g.fill(); }
-    else g.fillRect(barX, barY, barW * pct, barH);
-    g.font = "400 26px 'Microsoft YaHei',sans-serif";
-    const colW = (W - PAD * 2 - 96) / 2;
-    let y1 = barY + 96;
-    g.fillStyle = "#5F7167"; g.font = "700 27px 'Microsoft YaHei',sans-serif";
-    g.fillText("已打卡 " + done.length, barX, y1);
-    y1 += 46;
-    g.fillStyle = "#2E3D35"; g.font = "400 26px 'Microsoft YaHei',sans-serif";
-    done.forEach(function (n) {
-      if (y1 > cardY + cardH - 40) return;
-      g.fillText(n + "  " + CD.hmOf(ck.passed[n]), barX, y1);
-      y1 += 44;
-    });
-    let y2 = barY + 96;
-    g.fillStyle = "#B08A4E"; g.font = "700 27px 'Microsoft YaHei',sans-serif";
-    g.fillText("还没打卡 " + pending.length, barX + colW, y2);
-    y2 += 46;
-    g.fillStyle = "#6E7C74"; g.font = "400 26px 'Microsoft YaHei',sans-serif";
-    pending.forEach(function (n) {
-      if (y2 > cardY + cardH - 40) return;
-      g.fillText(n, barX + colW, y2);
-      y2 += 44;
-    });
+    if (g.roundRect) { g.beginPath(); g.roundRect(barX, y, Math.max(22, barW * pct), 22, 11); g.fill(); }
+    else g.fillRect(barX, y, Math.max(22, barW * pct), 22);
+
+    y += 60;
+    function drawList(names, passedMap, title, color, muted) {
+      const rows = rowsOf(names.length);
+      g.fillStyle = color;
+      g.font = "700 27px 'Microsoft YaHei',sans-serif";
+      g.fillText(title, barX, y + 30);
+      const top = y + 54;
+      names.forEach(function (n, i) {
+        const col = i % COLS, row = Math.floor(i / COLS);
+        const x = barX + col * (colW + CGAP);
+        const ty = top + row * LH + 26;
+        g.fillStyle = muted ? "#7C8981" : "#2E3D35";
+        g.font = "400 25px 'Microsoft YaHei',sans-serif";
+        g.fillText(n, x, ty);
+        if (passedMap && passedMap[n]) {
+          const w2 = g.measureText(n).width;
+          g.fillStyle = "#A8B3AB";
+          g.font = "400 19px 'Bahnschrift','Microsoft YaHei',sans-serif";
+          g.fillText(CD.hmOf(passedMap[n]), x + w2 + 10, ty);
+        }
+      });
+      y = top + rows * LH + 34;
+    }
+    if (done.length) drawList(done, ck.passed, "已打卡 " + done.length, accent, false);
+    if (pending.length) drawList(pending, null, "还没打卡 " + pending.length, "#B08A4E", true);
+
     g.fillStyle = "#B9B0A0";
     g.font = "400 20px 'Microsoft YaHei',sans-serif";
-    g.fillText("ClassDesk · " + CD.hm(), barX, H - 46);
+    g.fillText("ClassDesk · " + CD.hm() + " · 全班 " + list.length + " 人都在上面", barX, H - 42);
     cv.toBlob(function (blob) {
       if (!blob) { CD.toast("截图没生成出来", "err"); return; }
       CD.download("早读打卡-" + CD.todayStr() + ".png", blob, "image/png");
@@ -4197,6 +4270,10 @@ CD.validatePackage = function (obj) {
       '  </div>' +
       '  <div class="rv-stage" id="rvStage">' +
       '    <canvas id="rvCv"></canvas>' +
+      (immersive
+        ? '<button class="rv-zone left" data-act="recite-prev" title="上一句">' + CD.icon("i-prev") + "</button>" +
+          '<button class="rv-zone right" data-act="recite-next" title="下一句">' + CD.icon("i-next") + "</button>"
+        : "") +
       '    <div class="rv-head"><span class="tname">' + CD.esc(art.name) + '</span><span id="rvPos">' + (R.index + 1) + " / " + list.length + "</span></div>" +
       '    <div class="rv-body"><div class="rv-line" id="rvLine"></div></div>' +
       '    <div class="rv-hint" id="rvHint"></div>' +
@@ -4217,11 +4294,11 @@ CD.validatePackage = function (obj) {
       '    <div class="seg"><button data-act="recite-by" data-by="sentence" class="' + (R.by === "paragraph" ? "" : "active") + '">一句</button>' +
       '<button data-act="recite-by" data-by="paragraph" class="' + (R.by === "paragraph" ? "active" : "") + '">一段</button></div>' +
       '    <button class="btn sm' + (R.autoscroll ? " on" : "") + '" data-act="recite-scroll">' + CD.icon("i-play") + "自动滚动</button>" +
-      '    <input type="range" min="2" max="20" value="' + (R.speed || 8) + '" id="rvSpeed" title="自动滚动速度">' +
+      '    <span class="rv-speed"><span class="rv-lbl">速度</span><input type="range" min="2" max="20" value="' + (R.speed || 8) + '" id="rvSpeed" title="自动滚动速度（每句停几秒）"></span>' +
       '    <span class="sep"></span>' +
       '    <button class="btn sm' + (R.wave ? " on" : "") + '" data-act="recite-wave" id="rvWaveBtn">' + CD.icon("i-play") + "音浪" + (wave.live ? "·收音" : R.wave ? "·装饰" : "") + "</button>" +
       '    <button class="btn sm" data-act="recite-pattern">' + CD.icon("i-sparkle") + (WAVE_PATTERNS[R.pattern || 0] || "音符") + "</button>" +
-      '    ' + (immersive ? "" : '<span class="keys">← → 翻句 · 空格 下一句</span>') +
+      '    <span class="keys">' + (immersive ? "← → 翻句 · 空格下一句 · 翻页笔上下键可用" : "← → 翻句 · 空格 下一句 · 翻页笔可用") + "</span>" +
       (immersive
         ? '<button class="btn sm primary rv-exit-in" data-act="recite-full">' + CD.icon("i-shrink") + "退出全屏</button>"
         : "") +
@@ -4374,7 +4451,7 @@ CD.validatePackage = function (obj) {
     if (goIn && (CD.S.recite.size || 38) < 48) { CD.S.recite.size = 56; CD.saveSoon(); }
     setImmersive(goIn);
     CD.render();
-    CD.toast(goIn ? "投屏了：控制栏移到鼠标上去才出来，Esc 退出" : "退出投屏", "ok");
+    CD.toast(goIn ? "投屏了：翻页笔的上下键、←→、空格都能翻句，Esc 退出" : "退出投屏", "ok");
   };
   CD.actions["recite-cast"] = function () {
     if (CD._immersive) setImmersive(false);
@@ -4393,14 +4470,47 @@ CD.validatePackage = function (obj) {
     CD.save(); CD.render();
   };
 
-  /* 键盘（投屏时最要紧） */
+  /* 键盘 + 翻页笔（投屏时最要紧）
+     2.4G/USB 翻页笔本质是个键盘：便宜的只发 PageUp/PageDown，
+     贵的可能发 ↑↓ 或 ←→，还有的把「黑屏/全屏」键做成 F5、Esc，这里全兜住。 */
   window.addEventListener("keydown", function (e) {
     if (CD.S.ui.view !== "recite") return;
-    const tag = (e.target && e.target.tagName) || "";
-    if (/INPUT|TEXTAREA|SELECT/.test(tag)) return;
-    if (e.key === "ArrowLeft") { e.preventDefault(); CD.actions["recite-prev"](); }
-    else if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); CD.actions["recite-next"](); }
-    else if (e.key === "Escape" && CD._immersive) { e.preventDefault(); setImmersive(false); CD.render(); }
+    const t = e.target || {};
+    const tag = t.tagName || "";
+    if (/TEXTAREA|SELECT/.test(tag)) return;
+    if (tag === "INPUT" && t.type !== "range") return;
+    if (e.ctrlKey || e.altKey || e.metaKey) return;
+
+    // 焦点还停在按钮上时，空格/回车会再点一次那个按钮，先把焦点摘掉
+    const ae = document.activeElement;
+    if (ae && ae !== document.body && /BUTTON|A/.test(ae.tagName)) ae.blur();
+
+    const k = e.key || "";
+    const c = e.keyCode || e.which || 0;
+    const isPrev = k === "ArrowLeft" || k === "ArrowUp" || k === "PageUp" || k === "Backspace" ||
+      c === 37 || c === 38 || c === 33 || c === 8;
+    const isNext = k === "ArrowRight" || k === "ArrowDown" || k === "PageDown" || k === " " ||
+      k === "Spacebar" || k === "Enter" || c === 39 || c === 40 || c === 34 || c === 32 || c === 13;
+
+    if (isNext) {
+      e.preventDefault();
+      const l = unitsOf(curArticle(), CD.S.recite.by);
+      if (!l.length) return;
+      if ((CD.S.recite.index || 0) >= l.length - 1) {
+        CD.toast("已经到最后一句了，点「下一篇」换课文", "warn", 1800);
+        return;
+      }
+      CD.actions["recite-next"]();
+    } else if (isPrev) {
+      e.preventDefault();
+      CD.actions["recite-prev"]();
+    } else if (k === "Escape" && CD._immersive) {
+      e.preventDefault(); setImmersive(false); CD.render();
+    } else if ((k === "F5" || c === 116) && CD._immersive) {
+      // 有些翻页笔的全屏/黑屏键就是 F5，别让它把页面刷掉丢了进度
+      e.preventDefault();
+      CD.toast("已拦住 F5：翻页笔这颗键不会刷新页面", "warn", 2200);
+    }
   });
 
   /* ================= 个人背 · 跟读过关 ================= */
@@ -4958,7 +5068,7 @@ CD.validatePackage = function (obj) {
     root.innerHTML =
       '<div class="view-head">' +
       '<div><div class="view-title">' + CD.icon("i-users") + "学生名单</div>" +
-      '<div class="view-sub">Excel、CSV、TXT 都能导进来。名单只存在这台电脑的浏览器里，不会上传。</div></div>' +
+      '<div class="view-sub">把名字直接粘进来就行，一行一个；也能从 Excel、CSV、TXT 文件导入。名单只存在这台电脑的浏览器里，不会上传。</div></div>' +
       '<div class="view-actions">' +
       '<button class="btn primary" data-act="stu-import">' + CD.icon("i-upload") + "导入名单</button>" +
       '<button class="btn" data-act="stu-add">' + CD.icon("i-plus") + "加一个</button>" +
@@ -4974,8 +5084,8 @@ CD.validatePackage = function (obj) {
           return '<span class="stu"><span class="idx">' + (i + 1) + "</span>" + CD.esc(n) +
             '<button class="icon-btn sm danger" data-act="stu-del" data-n="' + CD.esc(n) + '" title="删掉">' + CD.icon("i-x") + "</button></span>";
         }).join("") + "</div>"
-        : '<div class="empty">' + CD.icon("i-users") + "<b>名单还是空的</b><div>点右上「导入名单」，或者一个个加</div></div>") +
-      '    <div class="hint" style="margin-top:14px">导入的 Excel 需要第一行是表头（姓名 / 序号），从第二行开始是名字；也可以直接一列名字。</div>' +
+        : '<div class="empty">' + CD.icon("i-users") + "<b>名单还是空的</b><div>点右上「导入名单」，把名字粘进去就行</div></div>") +
+      '    <div class="hint" style="margin-top:14px">粘贴时一行一个名字；「01 张三」「1、张三」这种带学号的写法会自动把学号去掉。也可以整段用逗号、顿号隔开。</div>' +
       "  </div></div>";
   };
 
@@ -5007,7 +5117,82 @@ CD.validatePackage = function (obj) {
     CD.toast("导出好了（Excel 能直接打开）", "ok");
   };
 
-  CD.actions["stu-import"] = function () {
+  /* 名单：直接从文本里认名字（一行一个，也认逗号/顿号分隔、「01 张三」这种带学号的） */
+  function namesFromText(txt) {
+    const out = [];
+    String(txt || "").split(/[\r\n,，、;；\t]+/).forEach(function (raw) {
+      let s = String(raw).trim();
+      if (!s) return;
+      s = s.replace(/^\d{1,4}\s*[\.、,，:：\)）]?\s*/, "").trim();  // 去掉开头的学号
+      if (!s) return;
+      if (/^\d+$/.test(s)) return;                                  // 纯数字不要
+      if (s.length > 16) return;                                    // 太长的不是名字
+      if (out.indexOf(s) < 0) out.push(s);                          // 同名只留一个
+    });
+    return out;
+  }
+
+  /* 没有班级就先建一个，别让「粘名单」这一步卡住 */
+  function ensureClass() {
+    let cls = CD.activeClass();
+    if (!cls) {
+      cls = { id: CD.uid("cls"), name: CD.S.school.className || "我的班", list: [] };
+      CD.S.students.classes.push(cls);
+      CD.S.students.activeId = cls.id;
+    }
+    return cls;
+  }
+
+  function openRosterImport() {
+    const cls = CD.activeClass();
+    const cur = cls ? cls.list.length : 0;
+    CD.modal({
+      title: "导入名单",
+      wide: true,
+      body:
+        '<div style="font-size:13.5px;line-height:1.8;color:var(--ink-2)">把名单整段粘进来，一行一个名字。' +
+        "「01 张三」「1、张三」这种带学号的写法会自动把学号去掉。</div>" +
+        '<div class="field" style="margin-top:12px"><textarea class="textarea" id="rosterPaste" ' +
+        'style="min-height:240px;font-size:14px;line-height:1.9" placeholder="张三\n李四\n王小明\n赵子涵\n…"></textarea></div>' +
+        '<div class="hint">当前班级：' + CD.esc(cls ? cls.name : "还没有班级") + " · 现在 " + cur + " 人</div>",
+      footer:
+        '<button class="btn" data-close="1">取消</button>' +
+        '<button class="btn ghost" data-act="stu-import-file">' + CD.icon("i-upload") + "从文件导入</button>" +
+        '<button class="btn" data-act="stu-paste-append">加在后面</button>' +
+        '<button class="btn primary" data-act="stu-paste-replace">' + CD.icon("i-check") + "覆盖名单</button>",
+      onMount: function (m) {
+        const ta = m.querySelector("#rosterPaste");
+        if (ta) setTimeout(function () { ta.focus(); }, 80);
+      }
+    });
+  }
+  CD.openRosterImport = openRosterImport;
+
+  CD.actions["stu-import"] = function () { openRosterImport(); };
+
+  CD.actions["stu-paste-replace"] = function () {
+    const ta = CD.$("#rosterPaste");
+    const names = namesFromText(ta ? ta.value : "");
+    if (!names.length) { CD.toast("先把名字粘进来", "warn"); return; }
+    const cls = ensureClass();
+    cls.list = names.slice();
+    CD.closeModal(); CD.save(); CD.render();
+    CD.toast("名单已经换成这 " + names.length + " 个人", "ok");
+  };
+
+  CD.actions["stu-paste-append"] = function () {
+    const ta = CD.$("#rosterPaste");
+    const names = namesFromText(ta ? ta.value : "");
+    if (!names.length) { CD.toast("先把名字粘进来", "warn"); return; }
+    const cls = ensureClass();
+    let add = 0;
+    names.forEach(function (n) { if (cls.list.indexOf(n) < 0) { cls.list.push(n); add++; } });
+    CD.closeModal(); CD.save(); CD.render();
+    CD.toast(add ? "加了 " + add + " 个人，现在共 " + cls.list.length + " 人" : "这些名字名单里都有", "ok");
+  };
+
+  CD.actions["stu-import-file"] = function () {
+    CD.closeModal();
     CD.pickFile(".xlsx,.csv,.txt,.xls", function (file) {
       const name = (file.name || "").toLowerCase();
       if (/\.(xlsx|xls)$/.test(name)) {
@@ -5033,19 +5218,37 @@ CD.validatePackage = function (obj) {
     });
   };
 
-  async function applyNames(names, filename) {
-    names = names.filter(Boolean);
+  let fileNames = [];
+  function applyNames(names, filename) {
+    names = (names || []).filter(Boolean);
     if (!names.length) { CD.toast("没从文件里认出名字来", "warn", 4000); return; }
-    const cls = CD.activeClass();
-    const body = '<div style="font-size:13.5px;line-height:1.9">从 <b>' + CD.esc(filename) + "</b> 认出 <b>" + names.length +
-      "</b> 个名字：<br><span style='color:var(--ink-2)'>" + CD.esc(names.slice(0, 30).join("、")) + (names.length > 30 ? "…" : "") + "</span></div>";
-    const replace = await CD.confirm(body + "<br><br>选「覆盖」会顶掉现在的名单，选「追加」是加在后面。", "覆盖");
-    if (replace) cls.list = names.slice();
-    else cls.list = cls.list.concat(names);
-    CD.save();
-    CD.render();
-    CD.toast("名单已经更新，共 " + cls.list.length + " 人", "ok");
+    fileNames = names.slice();
+    CD.modal({
+      title: "认出这些名字",
+      body: '<div style="font-size:13.5px;line-height:1.9">从 <b>' + CD.esc(filename) + "</b> 认出 <b>" + names.length +
+        "</b> 个名字：<br><span style='color:var(--ink-2)'>" + CD.esc(names.slice(0, 30).join("、")) +
+        (names.length > 30 ? "…" : "") + "</span></div>",
+      footer:
+        '<button class="btn" data-close="1">取消</button>' +
+        '<button class="btn" data-act="file-names-append">加在后面</button>' +
+        '<button class="btn primary" data-act="file-names-replace">覆盖名单</button>'
+    });
   }
+
+  CD.actions["file-names-replace"] = function () {
+    const cls = ensureClass();
+    cls.list = fileNames.slice();
+    CD.closeModal(); CD.save(); CD.render();
+    CD.toast("名单已经换成这 " + cls.list.length + " 个人", "ok");
+  };
+
+  CD.actions["file-names-append"] = function () {
+    const cls = ensureClass();
+    let add = 0;
+    fileNames.forEach(function (n) { if (cls.list.indexOf(n) < 0) { cls.list.push(n); add++; } });
+    CD.closeModal(); CD.save(); CD.render();
+    CD.toast(add ? "加了 " + add + " 个人，现在共 " + cls.list.length + " 人" : "这些名字名单里都有", "ok");
+  };
 
   CD.actions["cls-manage"] = function () {
     const S = CD.S;
@@ -6048,7 +6251,7 @@ CD.validatePackage = function (obj) {
     ];
     root.innerHTML =
       '<div class="view-head"><div><div class="view-title">' + CD.icon("i-gear") + "设置与备份</div>" +
-      '<div class="view-sub">数据都在这一台电脑的浏览器里。关机、换电脑、清缓存都可能丢，所以请定期导出一份备份。</div></div></div>' +
+      '<div class="view-sub">数据都在这一台电脑的浏览器里。关机、换电脑、清缓存都可能丢，所以请定期复制一份备份。</div></div></div>' +
       '<div class="split c2">' +
       '  <div class="panel"><div class="panel-head"><div class="panel-title">' + CD.icon("i-palette") + "外观</div></div><div class=\"panel-body\">" +
       '    <div class="setting"><div><div class="setting-label">主题色</div><div class="setting-desc">顶栏那个彩色小圆点，点一下换一种；音浪颜色会跟着变</div></div>' +
@@ -6068,10 +6271,8 @@ CD.validatePackage = function (obj) {
       '      <input class="input" id="setClass" value="' + CD.esc(S.school.className) + '" style="width:170px"></div>' +
       "  </div></div>" +
       '  <div class="panel"><div class="panel-head"><div class="panel-title">' + CD.icon("i-save") + "数据与备份</div></div><div class=\"panel-body\">" +
-      '    <div class="setting"><div><div class="setting-label">导出备份</div><div class="setting-desc">一个 .json 文件，换电脑、重装都能还原</div></div>' +
-      '      <button class="btn sm primary" data-act="backup-export">' + CD.icon("i-download") + "导出</button></div>" +
-      '    <div class="setting"><div><div class="setting-label">恢复备份</div><div class="setting-desc">会覆盖当前所有数据</div></div>' +
-      '      <button class="btn sm" data-act="backup-import">' + CD.icon("i-upload") + "选文件</button></div>" +
+      '    <div class="setting"><div><div class="setting-label">备份 / 恢复</div><div class="setting-desc">点「复制备份」把一段文字存到微信收藏或备忘录，换电脑、清缓存后粘回来就还原；也认「班级打卡」那个网页的备份</div></div>' +
+      '      <button class="btn sm primary" data-act="backup-open">' + CD.icon("i-save") + "打开</button></div>" +
       '    <div class="setting"><div><div class="setting-label">重置为初始状态</div><div class="setting-desc">清空所有内容，回到刚装好的样子</div></div>' +
       '      <button class="btn sm danger" data-act="data-reset">' + CD.icon("i-trash") + "重置</button></div>" +
       '    <div class="setting"><div><div class="setting-label">新手引导</div><div class="setting-desc">跟着小手走一圈：哪块点哪儿，高亮给你看</div></div>' +
@@ -6144,6 +6345,112 @@ CD.validatePackage = function (obj) {
     CD.toast("备份导出好了", "ok");
   };
 
+  /* ---------- 备份 / 恢复（粘文字那种，跟早读打卡网页一个用法） ---------- */
+  function backupText() {
+    return JSON.stringify({ app: "ClassDesk", version: 3, at: Date.now(), state: CD.S });
+  }
+
+  CD.actions["backup-open"] = function () {
+    CD.modal({
+      title: "备份 / 恢复",
+      body:
+        '<div style="font-size:13.5px;line-height:1.8;color:var(--ink-2)">数据已自动保存在本机浏览器中。' +
+        "若要换设备或清理缓存，请点「复制备份」把文字存到微信收藏，下次粘回来点「粘贴恢复」。</div>" +
+        '<div class="field" style="margin-top:12px"><textarea class="textarea" id="backupArea" spellcheck="false" ' +
+        'style="min-height:190px;font-size:12px;line-height:1.6;font-family:ui-monospace,Consolas,monospace" ' +
+        'placeholder="备份数据会显示在这里…"></textarea></div>' +
+        '<div class="hint">也认「早读打卡」那个网页的备份：把它的备份文字整段粘进来，名单会按任务名变成这里的班级。</div>',
+      footer:
+        '<button class="btn" data-close="1">取消</button>' +
+        '<button class="btn" data-act="backup-copy">' + CD.icon("i-save") + "复制备份</button>" +
+        '<button class="btn primary" data-act="backup-restore">' + CD.icon("i-upload") + "粘贴恢复</button>"
+    });
+  };
+
+  CD.actions["backup-copy"] = function () {
+    const payload = backupText();
+    const ta = CD.$("#backupArea");
+    if (ta) {
+      ta.value = payload;
+      ta.focus(); ta.select();
+    }
+    const done = function () { CD.toast("复制好了，去存到微信收藏或备忘录", "ok", 3200); };
+    const fail = function () {
+      if (ta) { ta.focus(); ta.select(); }
+      CD.toast("自动复制没成功，文字已经在框里了，长按手动复制", "warn", 4200);
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(payload).then(done).catch(fail);
+    } else {
+      try { if (document.execCommand("copy")) done(); else fail(); } catch (e) { fail(); }
+    }
+  };
+
+  CD.actions["backup-restore"] = async function () {
+    const ta = CD.$("#backupArea");
+    const raw = ta ? String(ta.value || "").trim() : "";
+    if (!raw) { CD.toast("先把备份文字粘进来", "warn"); return; }
+    let obj;
+    try { obj = JSON.parse(raw); } catch (e) { CD.toast("这段文字读不了，可能是粘少了或多了几个字符", "err", 4500); return; }
+
+    /* ① 早读打卡那个网页的备份：{ tabs: { 早读: { students: [...] } } } —— 直接把名单移过来 */
+    if (obj && obj.tabs && typeof obj.tabs === "object") { importCheckinBackup(obj); return; }
+
+    /* ② ClassDesk 自己的备份 */
+    const st = obj && obj.state ? obj.state : obj;
+    if (!st || !Array.isArray(st.cards)) {
+      CD.toast("这不像备份：ClassDesk 的和早读打卡的都能认，别的不行", "err", 4500);
+      return;
+    }
+    const ok = await CD.confirm("恢复这份备份吗？现在的数据会被它整个替换掉。", "恢复");
+    if (!ok) return;
+    CD.S = CD.migrate(st);
+    CD.save();
+    CD.applyTheme();
+    const inp = CD.$("#classNameInput");
+    if (inp) inp.value = CD.S.school.className;
+    CD.closeModal();
+    CD.render();
+    CD.toast("恢复了", "ok");
+  };
+
+  async function importCheckinBackup(data) {
+    const packs = Object.keys(data.tabs || {}).map(function (k) {
+      const t = data.tabs[k] || {};
+      const list = (Array.isArray(t.students) ? t.students : []).map(function (s) {
+        return String((s && s.name) || "").trim();
+      }).filter(Boolean);
+      return { name: String(t.name || k || "未命名").trim(), list: list };
+    }).filter(function (p) { return p.list.length; });
+
+    if (!packs.length) { CD.toast("这份备份里没有名单", "warn"); return; }
+
+    const total = packs.reduce(function (a, p) { return a + p.list.length; }, 0);
+    const ok = await CD.confirm(
+      "这是「早读打卡」的备份，里面有 <b>" + packs.length + "</b> 份名单：<br>" +
+      packs.map(function (p) { return CD.esc(p.name) + "（" + p.list.length + " 人）"; }).join("、") +
+      "<br><br>导进来会生成同名的班级，名字一样的班级直接换名单，别的班不动。",
+      "导进来");
+    if (!ok) return;
+
+    packs.forEach(function (p) {
+      const exist = CD.S.students.classes.filter(function (c) { return c.name === p.name; })[0];
+      if (exist) { exist.list = p.list.slice(); }
+      else { CD.S.students.classes.push({ id: CD.uid("cls"), name: p.name, list: p.list.slice() }); }
+    });
+
+    const first = CD.S.students.classes.filter(function (c) { return c.name === packs[0].name; })[0];
+    if (first) { CD.S.students.activeId = first.id; CD.S.school.className = first.name; }
+    if (!CD.S.students.activeId) CD.S.students.activeId = CD.S.students.classes[0].id;
+
+    CD.save();
+    const inp = CD.$("#classNameInput");
+    if (inp) inp.value = CD.S.school.className;
+    CD.closeModal();
+    CD.go("students");
+    CD.toast("名单移过来了，共 " + total + " 人", "ok", 3400);
+  }
+
   CD.actions["backup-import"] = function () {
     CD.pickFile(".json,application/json", function (file) { CD.actions["import-backup-file"](file); });
   };
@@ -6203,9 +6510,9 @@ CD.validatePackage = function (obj) {
     "<strong>四 · 工具与游戏</strong>：应用接入、DIY 导航、五个内置小游戏（转盘、抽选、快算、单词配对、汉字配对），另外把上线过的两个游戏（单词闯关·马里奥、连词成句·派大星）收在应用里，点开就是网页。<br>" +
     "<strong>五 · 多模板</strong>：早读型 / 备课型 / 班主任型 / 自由组合，还能把自己的桌面存成模板。</p>" +
     "<h3>数据放在哪</h3>" +
-    "<p>全部在这台电脑的浏览器里（localStorage 存设置和文字，IndexedDB 存图片），<strong>不上传任何地方</strong>。换电脑、重装、清浏览器缓存都会丢——所以「设置 → 导出备份」要常做。</p>" +
+    "<p>全部在这台电脑的浏览器里（localStorage 存设置和文字，IndexedDB 存图片），<strong>不上传任何地方</strong>。换电脑、重装、清浏览器缓存都会丢——所以「设置 → 备份 / 恢复」里点「复制备份」，把那段文字存进微信收藏，要常做。</p>" +
     "<h3>导入名单</h3>" +
-    "<p>支持 <strong>.xlsx</strong>、<strong>.csv</strong>、<strong>.txt</strong>。Excel 第一行写表头（姓名/序号），从第二行开始是名字；.txt 一行一个名字就行。老的 .xls 请先在 Excel 里另存为 .xlsx。</p>" +
+    "<p>最快的方式是把名字整段<strong>粘</strong>进去，一行一个：「01 张三」这种带学号的会自动去掉学号。也能导入 <strong>.xlsx</strong>、<strong>.csv</strong>、<strong>.txt</strong>：Excel 第一行写表头（姓名/序号），从第二行开始是名字。老的 .xls 请先在 Excel 里另存为 .xlsx。</p>" +
     "<h3>导入教材资源包</h3>" +
     "<p>推荐 <strong>.zip</strong>：里面有 <code>manifest.json</code> 和 <code>textbook.json</code>（图片可以放在 images/ 里）。也可以直接导入一个 <code>.json</code>。结构不完全的包会被拒绝，并告诉你缺什么。</p>" +
     "<h3>已知的限制（实话）</h3>" +
@@ -6748,7 +7055,7 @@ CD.validatePackage = function (obj) {
     },
     {
       sel: "#btnFootSettings", view: "settings", title: "设置和备份，都在左下角", last: true,
-      text: "换主题色（音浪会跟着变）、切深浅、导出备份都在这儿。想看文字版，点下面「文字版」。"
+      text: "换主题色（音浪会跟着变）、切深浅、复制备份都在这儿。想看文字版，点下面「文字版」。"
     }
   ];
 
