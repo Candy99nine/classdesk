@@ -1,12 +1,22 @@
 <!doctype html>
 <!--
-ClassDesk v4.6 · 2026-12-11
-两处改动，都为了少点几步：
-· 名单：不再只能选文件，「导入名单」直接把名字粘进去（一行一个，带学号的自动去掉），也能追加
-· 备份：设置里改成「复制备份 / 粘贴恢复」的一段文字，存微信收藏就行；
-  也认「班级打卡」那个网页的备份，粘进来名单直接变成这里的班级
-其他跟 v4.5 一样：两栏打卡、防手快、截图 3 列换行不漏人、早读中心打字即同步桌面卡、
-生成任务先确认、「送进带背」只留一篇《今日早读》、带背速度标字、翻页笔提示常显。
+ClassDesk v5.1 · 2026-12-11
+· 删掉「早读中心」这一页。同一个"今天读什么"原来在早读中心、桌面任务卡、带背里各存一份，
+  三处互不同步，越用越乱。现在只留一条路：
+  教材资源 → 某一课点「加入带背」→ 这一课进带背队列，桌面任务卡同时换成这一课的内容；
+  桌面卡本身还能直接手写，改完点卡上的「带背」就念它。
+· 点「加入带背」后，桌面任务卡只写一行「单元 · 课名」，不再把整篇课文灌进卡里；
+  卡上的字随时能改（直接点卡上的字，或用卡片右上角「编辑」）。
+· 右上角「批量加入带背」也同步桌面卡，而且按你勾的范围写：
+  勾一课就写这一课；勾一个单元写「Unit 1 Hello!（5 课）」；跨单元写「Unit 1 ~ Unit 8（40 课）」。
+· 任务卡底部多了「说话」：点一下对着电脑说，说的字自己进卡里，说完再点一下「停止」。
+  第一次用要在地址栏的麦克风图标那里点「允许」；要是弹“连不上语音服务”，说明网没通，用输入法就行。
+· 扫码投屏只留「手机 → 电脑」：手机扫码当遥控器，电脑上大字显示、还能遥控上一句下一句；
+  「电脑 → 手机」那一半删了（学生不会拿手机看）。
+· 同一课重复加不会再多一份，只更新正文。
+· 任务卡的字再多，底下的 打卡 / 带背 / 配图 也不会被挤到看不见（按钮固定在卡片底部）。
+· 其余同 v4.6：名单直接粘、备份复制 / 粘贴（也认「班级打卡」网页的备份）、两栏打卡、防手快、
+  截图 3 列换行不漏人、生成任务先确认、带背速度标字、翻页笔提示常显。
 -->
 <html lang="zh-CN">
 <head>
@@ -279,7 +289,9 @@ svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .card:hover .card-tools{opacity:1}
 .card-body{flex:1;min-height:0;overflow:auto;font-size:calc(13px * var(--cf,1));color:var(--ink-2)}
 .card-body::-webkit-scrollbar{width:8px}
-.card-foot{flex:0 0 auto;padding-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+.card-foot{flex:0 0 auto;padding-top:10px;margin-top:auto;display:flex;gap:8px;flex-wrap:wrap}
+.card > .card-foot{padding-top:10px;border-top:1px solid var(--line-2);background:transparent}
+.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-deep)}
 .resize-handle{
   position:absolute;right:4px;bottom:4px;width:18px;height:18px;
   cursor:nwse-resize;opacity:0;transition:opacity .16s;
@@ -1563,7 +1575,6 @@ CD.DEFAULT_CARDS = [
 
 CD.DEFAULT_NAV = [
   { id: "n_desktop", kind: "view", view: "desktop", label: "桌面首页", icon: "i-home", visible: true, group: "教室" },
-  { id: "n_early", kind: "view", view: "earlyread", label: "早读中心", icon: "i-sun", visible: true, group: "教室" },
   { id: "n_cast", kind: "view", view: "tuoping", label: "扫码投屏", icon: "i-link", visible: true, group: "教室" },
   { id: "n_checkin", kind: "view", view: "checkin", label: "早读打卡", icon: "i-check", visible: true, group: "早读" },
   { id: "n_recite", kind: "view", view: "recite", label: "全班带背", icon: "i-bookopen", visible: true, group: "早读" },
@@ -1643,6 +1654,10 @@ CD.migrate = function (s) {
   if (!s.earlyRead) s.earlyRead = def.earlyRead;
   if (!s.textbook.packages || !s.textbook.packages.length) s.textbook = def.textbook;
   if (!s.ui) s.ui = def.ui;
+  /* v4.7：早读中心这一页删了，旧数据里残留的导航项和当前页面都要清掉 */
+  s.nav = s.nav.filter(function (n) { return !(n && n.view === "earlyread"); });
+  if (!s.nav.length) s.nav = JSON.parse(JSON.stringify(CD.DEFAULT_NAV));
+  if (s.ui.view === "earlyread") s.ui.view = "desktop";
   if (!s.cardMem || typeof s.cardMem !== "object") s.cardMem = {};
   if (!s.cardHist || typeof s.cardHist !== "object") s.cardHist = {};
   if (!s.checkin || typeof s.checkin !== "object") s.checkin = { date: "", passed: {} };
@@ -1675,7 +1690,7 @@ CD.migrate = function (s) {
     // 导航分组回到四组：教室 / 早读 / 资源管理 / 扩展（分组标题可点着折叠）
     (function () {
       const G = {
-        desktop: "教室", earlyread: "教室", tuoping: "教室",
+        desktop: "教室", tuoping: "教室",
         checkin: "早读", recite: "早读", personal: "早读",
         students: "资源管理", textbook: "资源管理",
         apps: "扩展", games: "扩展", templates: "扩展"
@@ -2443,6 +2458,9 @@ CD.validatePackage = function (obj) {
 
     const body = el.querySelector('[data-body="1"]');
     body.innerHTML = renderBody(card);
+    /* v4.8：任务卡的 打卡/带背/配图 从卡体里提出来，字数再多也挤不掉 */
+    const cardFoot = body.querySelector(".card-foot");
+    if (cardFoot) el.insertBefore(cardFoot, el.querySelector(".resize-handle"));
     afterRender(card, body);
     bindResize(el, card, boxOf());
     // 双击卡片直接改字（早读任务 / 通知 / 每日一句都行）
@@ -2479,6 +2497,7 @@ CD.validatePackage = function (obj) {
           '<button class="btn sm" data-act="go" data-view="checkin">' + CD.icon("i-check") + "打卡</button>" +
           '<button class="btn sm" data-act="go" data-view="recite">' + CD.icon("i-bookopen") + "带背</button>" +
           (d.mode === "image" ? "" : '<button class="btn sm ghost" data-act="task-pick">' + CD.icon("i-image") + "配图</button>") +
+          '<button class="btn sm ghost" data-act="task-voice" title="说一句，字自己进卡里">' + CD.icon("i-mic") + "说话</button>" +
           "</div>"
         );
       case "notice":
@@ -2931,6 +2950,59 @@ CD.validatePackage = function (obj) {
     });
   };
 
+  /* v5.0：语音输入——一体机上打字费劲，直接说，边说边进卡 */
+  let taskVoiceRec = null;
+  function stopTaskVoice() {
+    if (taskVoiceRec) { try { taskVoiceRec.stop(); } catch (e) {} taskVoiceRec = null; }
+    const b = document.querySelector('[data-act="task-voice"]');
+    if (b) { b.classList.remove("on"); b.innerHTML = CD.icon("i-mic") + "说话"; }
+  }
+  CD.actions["task-voice"] = function (el) {
+    if (taskVoiceRec) { stopTaskVoice(); return; }
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { CD.toast("这个浏览器不支持语音输入，先用输入法吧", "warn", 4000); return; }
+    const ta = el.closest(".card").querySelector(".card-textarea");
+    if (!ta) return;
+    let base = ta.value.replace(/\s+$/, "");
+    const r = new SR();
+    r.lang = "zh-CN";
+    r.continuous = true;
+    r.interimResults = true;
+    r.onresult = function (e) {
+      let interim = "", finals = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const t = e.results[i][0].transcript;
+        if (e.results[i].isFinal) finals += t; else interim += t;
+      }
+      if (finals) {
+        finals = finals.replace(/[。，、]\s*$/, "").trim();
+        if (finals) base = base ? base + "\n" + finals : finals;
+      }
+      ta.value = interim ? (base ? base + "\n" + interim : interim) : base;
+      ta.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+    r.onerror = function (ev) {
+      stopTaskVoice();
+      const code = ev.error || "";
+      const tips = {
+        "not-allowed": "麦克风没打开：点地址栏右边的麦克风图标，选「允许」再试一次",
+        "service-not-allowed": "这台机器不让用麦克风，先用输入法吧",
+        "no-speech": "没听到声音，凑近一点再说一次",
+        "audio-capture": "没找到麦克风，插个麦或者用输入法",
+        "network": "连不上语音服务（要联网），先用输入法吧",
+        "aborted": ""
+      };
+      const msg = tips.hasOwnProperty(code) ? tips[code] : ("语音出了点问题（" + (code || "未知原因") + "），先用输入法吧");
+      if (msg) CD.toast(msg, "warn", 5000);
+    };
+    r.onend = function () { stopTaskVoice(); };
+    try { r.start(); } catch (e) { CD.toast("开不了麦克风：" + e.message, "warn", 4000); return; }
+    taskVoiceRec = r;
+    el.classList.add("on");
+    el.innerHTML = CD.icon("i-mic") + "停止";
+    CD.toast("开始说话，说完再点一下「停止」", "ok");
+  };
+
   CD.actions["image-pick"] = function (el) {
     const card = CD.S.cards[Number(el.closest(".card").getAttribute("data-idx"))];
     CD.pickFile("image/*", async function (file) {
@@ -2945,160 +3017,9 @@ CD.validatePackage = function (obj) {
   CD.actions["go"] = function (el) { CD.go(el.getAttribute("data-view")); };
 })();
 /* ==========================================================
-   ClassDesk · 视图：早读中心 / 早读打卡
+   v4.7：早读中心已删除。今天读什么只有一处来源——
+   教材资源里点「加入带背」，课文同时进带背队列和桌面任务卡。
    ========================================================== */
-(function () {
-  "use strict";
-
-  CD.views.earlyread = function (root) {
-    const S = CD.S;
-    const tpl = CD.activePackage();
-    const pkg = tpl ? tpl.data : CD.DEFAULT_TEXTBOOK;
-    const picks = S.textbook.picks || { unit: 0, lesson: 0 };
-    picks.unit = CD.clamp(picks.unit || 0, 0, Math.max(0, pkg.units.length - 1));
-    const unit = pkg.units[picks.unit] || { lessons: [] };
-    picks.lesson = CD.clamp(picks.lesson || 0, 0, Math.max(0, unit.lessons.length - 1));
-    const lesson = unit.lessons[picks.lesson] || { words: [], sentences: [] };
-
-    root.innerHTML =
-      '<div class="view-head">' +
-      '<div><div class="view-title">' + CD.icon("i-sun") + "早读中心</div>" +
-      '<div class="view-sub">今天要读什么，在这里先写好；写好之后一键送进打卡和带背，教室里那块屏直接用。</div></div>' +
-      '<div class="view-actions">' +
-      '<button class="btn" data-act="go" data-view="checkin">' + CD.icon("i-check") + "去打卡</button>" +
-      '<button class="btn ghost" data-act="early-to-recite">' + CD.icon("i-bookopen") + "送进带背</button>" +
-      "</div></div>" +
-      '<div class="split side">' +
-      '  <div class="panel"><div class="panel-head"><div class="panel-title">' + CD.icon("i-sun") + "今日早读任务</div>" +
-      '    <span class="badge">' + CD.ymd() + "</span></div>" +
-      '    <div class="panel-body">' +
-      '      <div class="field"><label class="label">任务标题</label><input class="input" id="erTitle" value="' + CD.esc(S.earlyRead.title) + '"></div>' +
-      '      <div class="field"><label class="label">任务内容</label>' +
-      '        <textarea class="textarea" id="erText" style="min-height:190px" placeholder="① 齐读课文…&#10;② 单词跟读…">' + CD.esc(S.earlyRead.text) + "</textarea>" +
-      '        <div class="hint">一行一件事最清楚。写好后点"送进带背"，会按行 / 按句自动拆好。</div></div>' +
-      '      <div class="row">' +
-      '        <button class="btn primary" data-act="early-save">' + CD.icon("i-save") + "保存任务</button>" +
-      '        <button class="btn" data-act="task-pick">' + CD.icon("i-image") + "配一张图</button>" +
-      '        <span class="sp"></span>' +
-      '        <span class="hint" id="erState"></span>' +
-      "      </div>" +
-      (S.earlyRead.imageId ? '      <div style="margin-top:14px"><img id="erImg" class="card-img" style="max-height:200px" alt="早读任务图"></div>' : "") +
-      "    </div></div>" +
-      '  <div style="display:flex;flex-direction:column;gap:16px">' +
-      '    <div class="panel"><div class="panel-head"><div class="panel-title">' + CD.icon("i-box") + "从教材挑一篇</div></div>" +
-      '      <div class="panel-body">' +
-      '        <div class="field"><label class="label">当前资源包</label>' +
-      '          <div class="inline" style="font-weight:600">' + CD.esc(pkg.manifest.name) + "</div></div>" +
-      '        <div class="field"><label class="label">单元</label><select class="select" id="pickUnit">' +
-      pkg.units.map(function (u, i) { return '<option value="' + i + '"' + (i === picks.unit ? " selected" : "") + ">" + CD.esc(u.name) + "</option>"; }).join("") +
-      "        </select></div>" +
-      '        <div class="field"><label class="label">课文 / 课时</label><select class="select" id="pickLesson">' +
-      unit.lessons.map(function (l, i) { return '<option value="' + i + '"' + (i === picks.lesson ? " selected" : "") + ">" + CD.esc(l.name) + "</option>"; }).join("") +
-      "        </select></div>" +
-      '        <div class="field"><label class="label">这一课有什么</label>' +
-      '          <div class="chips">' + (lesson.words || []).map(function (w) { return '<span class="chip">' + CD.esc(w) + "</span>"; }).join("") + "</div></div>" +
-      '        <button class="btn block primary" data-act="early-from-lesson">' + CD.icon("i-sparkle") + "用它生成早读任务</button>" +
-      "      </div></div>" +
-      '    <div class="panel"><div class="panel-head"><div class="panel-title">' + CD.icon("i-check") + "今天的三件事</div></div>" +
-      '      <div class="panel-body" style="display:flex;flex-direction:column;gap:10px">' +
-      '        <button class="btn block" data-act="go" data-view="checkin">' + CD.icon("i-check") + "早读打卡" + "</button>" +
-      '        <button class="btn block" data-act="go" data-view="recite">' + CD.icon("i-bookopen") + "全班带背" + "</button>" +
-      '        <button class="btn block" data-act="go" data-view="personal">' + CD.icon("i-mic") + "个人背" + "</button>" +
-      "      </div></div>" +
-      "  </div></div>";
-
-    const title = root.querySelector("#erTitle");
-    const text = root.querySelector("#erText");
-    const state = root.querySelector("#erState");
-    function mark() { if (state) { state.textContent = "已保存 · 桌面卡同步了"; setTimeout(function () { state.textContent = ""; }, 1600); } }
-    function syncCard() {
-      const ca = S.cards.filter(function (c) { return c.type === "task"; })[0];
-      if (ca) ca.data.text = S.earlyRead.text || "";
-    }
-    title.addEventListener("input", function () { S.earlyRead.title = title.value; CD.saveSoon(); mark(); });
-    text.addEventListener("input", function () { S.earlyRead.text = text.value; syncCard(); CD.saveSoon(); mark(); });
-
-    const pu = root.querySelector("#pickUnit");
-    const pl = root.querySelector("#pickLesson");
-    if (pu) pu.addEventListener("change", function () {
-      S.textbook.picks.unit = Number(pu.value);
-      S.textbook.picks.lesson = 0;
-      CD.save(); CD.render();
-    });
-    if (pl) pl.addEventListener("change", function () {
-      S.textbook.picks.lesson = Number(pl.value);
-      CD.save(); CD.render();
-    });
-
-    if (S.earlyRead.imageId) CD.imgInto(root.querySelector("#erImg"), S.earlyRead.imageId);
-  };
-
-  CD.actions["early-save"] = function () {
-    CD.S.earlyRead.title = (CD.$("#erTitle") || {}).value || CD.S.earlyRead.title;
-    CD.S.earlyRead.text = (CD.$("#erText") || {}).value || "";
-    CD.S.earlyRead.date = CD.ymd();
-    // 同步桌面任务卡
-    const card = CD.S.cards.filter(function (c) { return c.type === "task"; })[0];
-    if (card) {
-      card.data.text = CD.S.earlyRead.text;
-      card.data.mode = CD.S.earlyRead.mode || "text";
-      card.data.imageId = CD.S.earlyRead.imageId || card.data.imageId;
-    }
-    CD.save();
-    CD.toast("早读任务已保存", "ok");
-  };
-
-  CD.actions["early-from-lesson"] = async function () {
-    const S = CD.S;
-    const tpl = CD.activePackage();
-    const pkg = tpl ? tpl.data : CD.DEFAULT_TEXTBOOK;
-    const u = pkg.units[S.textbook.picks.unit || 0];
-    if (!u) { CD.toast("先去「教材资源」导入一个资源包", "warn"); return; }
-    const l = u.lessons[S.textbook.picks.lesson || 0];
-    if (!l) { CD.toast("这一单元还没有课文", "warn"); return; }
-    const lines = [];
-    lines.push("一、" + u.name + " · " + l.name);
-    if (l.words && l.words.length) lines.push("单词跟读：" + l.words.join(" / "));
-    if (l.sentences && l.sentences.length) l.sentences.forEach(function (s, i) { lines.push((i + 1) + ". " + s); });
-    lines.push("二、齐读两遍，注意停顿和尾音。");
-    if ((S.earlyRead.text || "").trim()) {
-      const ok = await CD.confirm("会用这一课重新写早读任务，你现在写的这些字会被顶掉。要换吗？", "换掉重写");
-      if (!ok) return;
-    }
-    S.earlyRead.title = u.name + " · " + l.name;
-    S.earlyRead.text = lines.join("\n");
-    S.earlyRead.imageId = S.earlyRead.imageId || "";
-    const card = S.cards.filter(function (c) { return c.type === "task"; })[0];
-    if (card) { card.data.text = S.earlyRead.text; card.data.mode = "text"; }
-    CD.save();
-    CD.render();
-    CD.toast("已按这一课生成早读任务", "ok");
-  };
-
-  CD.actions["early-to-recite"] = function () {
-    const S = CD.S;
-    const text = (CD.$("#erText") || {}).value || S.earlyRead.text;
-    if (!text || !text.trim()) { CD.toast("任务还是空的", "warn"); return; }
-    // v4.4+：只留一篇「今日早读」，每天覆盖内容，不再一天堆一篇
-    const name = "今日早读";
-    let art = S.articles.filter(function (a) { return a.name === name; })[0];
-    if (!art) {
-      art = { id: CD.uid("art"), name: name, subject: "早读", grade: S.school.className, textbook: "", fav: false, content: text };
-      S.articles.unshift(art);
-    } else {
-      art.content = text;
-      art.grade = S.school.className;
-    }
-    art.textbook = CD.dateLabel();
-    S.recite.articleId = art.id;
-    S.recite.index = 0;
-    S.earlyRead.text = text;
-    CD.save();
-    CD.go("recite");
-    CD.toast("已送进全班带背", "ok");
-  };
-
-  })();
 /* ==========================================================
    ClassDesk · 视图：早读打卡（原生 + 学生头像 + 背景音浪）
    头像与打卡页音浪来自 WorkBuddy 那版 v1.5，移植进主壳
@@ -4256,7 +4177,6 @@ CD.validatePackage = function (obj) {
       '<div class="view-actions">' +
       '<button class="btn" data-act="art-mgr-open">' + CD.icon("i-list") + "选课文</button>" +
       '<button class="btn ghost" data-act="go" data-view="textbook">' + CD.icon("i-box") + "教材" + "</button>" +
-      '<button class="btn" data-act="recite-cast">' + CD.icon("i-link") + "投到手机" + "</button>" +
       '<button class="btn primary" data-act="recite-full">' + CD.icon("i-expand") + "全屏" + "</button>" +
       "</div></div>" +
       '<div class="rv">' +
@@ -4452,10 +4372,6 @@ CD.validatePackage = function (obj) {
     setImmersive(goIn);
     CD.render();
     CD.toast(goIn ? "投屏了：翻页笔的上下键、←→、空格都能翻句，Esc 退出" : "退出投屏", "ok");
-  };
-  CD.actions["recite-cast"] = function () {
-    if (CD._immersive) setImmersive(false);
-    CD.go("tuoping");
   };
   CD.actions["recite-art"] = function (el) {
     const dir = Number(el.getAttribute("data-dir"));
@@ -5021,36 +4937,73 @@ CD.validatePackage = function (obj) {
     CD.tbFoldSync();
   };
 
+  /* v5.0：勾一课写课，勾一个单元写单元，跨单元写单元区间 */
+  function unitShort(name) {
+    const mm = String(name).match(/(Unit\s*\d+|第\s*\d+\s*单元)/i);
+    return mm ? mm[1].replace(/\s+/g, " ") : String(name);
+  }
+  function planTitle(picked) {
+    if (picked.length === 1) return picked[0].title;
+    let minI = picked[0].ui, maxI = picked[0].ui, minU = picked[0].un, maxU = picked[0].un;
+    picked.forEach(function (x) {
+      if (x.ui < minI) { minI = x.ui; minU = x.un; }
+      if (x.ui > maxI) { maxI = x.ui; maxU = x.un; }
+    });
+    if (minI === maxI) return minU + "（" + picked.length + " 课）";
+    return unitShort(minU) + " ~ " + unitShort(maxU) + "（" + picked.length + " 课）";
+  }
+
   CD.actions["art-from-tb-ok"] = function () {
     const p = CD.activePackage();
     if (!p) return;
     const boxes = CD.$$("[data-tb]:checked");
     if (!boxes.length) { CD.toast("先勾几课", "warn"); return; }
-    let added = [];
+    const m = p.data.manifest || {};
+    let added = [], picked = [];
     boxes.forEach(function (b) {
       const parts = b.getAttribute("data-tb").split("-");
       const u = (p.data.units || [])[Number(parts[0])];
       const l = u && (u.lessons || [])[Number(parts[1])];
       if (!l) return;
       const content = (l.sentences || []).length ? l.sentences.join("\n") : (l.words || []).join("\n");
-      const art = {
-        id: CD.uid("art"), name: u.name + " · " + l.name,
-        subject: p.data.manifest.subject || "其他",
-        grade: p.data.manifest.grade || "",
-        textbook: p.data.manifest.publisher || "",
-        fav: false, content: content
-      };
-      CD.S.articles.push(art);
-      CD.S.recite.queue.push(art.id);
+      if (!content.trim()) return;
+      const title = u.name + " · " + l.name;
+      picked.push({ ui: Number(parts[0]), un: u.name, ln: l.name, title: title });
+      /* v4.9：同名的不再重复加，只更新正文 */
+      let art = CD.S.articles.filter(function (a) { return a.name === title; })[0];
+      if (art) {
+        art.content = content;
+      } else {
+        art = {
+          id: CD.uid("art"), name: title,
+          subject: m.subject || "其他",
+          grade: m.grade || "",
+          textbook: m.publisher || "",
+          fav: false, content: content
+        };
+        CD.S.articles.push(art);
+      }
+      if (CD.S.recite.queue.indexOf(art.id) < 0) CD.S.recite.queue.push(art.id);
       added.push(art.id);
     });
+    /* v5.0：卡上写的是"这次勾了多大范围"，不是只写第一课 */
+    const cardTitle = picked.length ? planTitle(picked) : "";
     if (added.length) {
       CD.S.recite.articleId = added[0];
       CD.S.recite.index = 0;
+      if (cardTitle) {
+        CD.S.earlyRead.title = cardTitle;
+        CD.S.earlyRead.text = cardTitle;
+        CD.S.earlyRead.date = CD.ymd();
+        const card = CD.S.cards.filter(function (c) { return c.type === "task"; })[0];
+        if (card) { card.data.text = cardTitle; card.data.mode = "text"; }
+      }
     }
     CD.save(); CD.closeModal();
     CD.go("recite");
-    CD.toast("加了 " + added.length + " 篇进带背队列", "ok");
+    CD.toast(added.length > 1
+      ? ("加了 " + added.length + " 篇进带背，桌面卡写的是第一课")
+      : "已加入带背，桌面卡也换成了这一课", "ok");
   };
 })();
 /* ==========================================================
@@ -5398,7 +5351,7 @@ CD.validatePackage = function (obj) {
           (words.length ? "单词 " + words.length : "") +
           (words.length && sents.length ? " · " : "") +
           (sents.length ? "句子 " + sents.length : "") + "</span>" +
-          '<button class="btn sm" data-act="pkg-to-early" data-u="' + ui + '" data-l="' + li + '">生成早读</button>' +
+          '<button class="btn sm" data-act="pkg-to-recite" data-u="' + ui + '" data-l="' + li + '">加入带背</button>' +
           "</div>" +
           '<div class="tb-kids"' + (lOpen ? "" : " hidden") + "><div class=\"tb-leaf\">" +
           '<div class="tb-sub one">单词 · ' + words.length + "</div>" +
@@ -5467,13 +5420,40 @@ CD.validatePackage = function (obj) {
     CD.save(); CD.render();
   };
 
-  CD.actions["pkg-to-early"] = function (el) {
-    CD.S.textbook.picks = { unit: Number(el.getAttribute("data-u")), lesson: Number(el.getAttribute("data-l")) };
+  /* v4.7：这一课同时做两件事——进带背队列，和变成桌面任务卡上的字 */
+  CD.actions["pkg-to-recite"] = function (el) {
+    const S = CD.S;
+    const p = CD.activePackage();
+    if (!p) { CD.toast("先去「教材资源」导入一个资源包", "warn"); return; }
+    const ui = Number(el.getAttribute("data-u")), li = Number(el.getAttribute("data-l"));
+    const u = (p.data.units || [])[ui];
+    const l = u && (u.lessons || [])[li];
+    if (!u || !l) { CD.toast("这一课是空的", "warn"); return; }
+    const content = (l.sentences || []).length ? l.sentences.join("\n") : (l.words || []).join("\n");
+    if (!content.trim()) { CD.toast("这一课还没有单词或句子", "warn"); return; }
+    const m = p.data.manifest || {};
+    const title = u.name + " · " + l.name;
+    let art = S.articles.filter(function (a) { return a.name === title; })[0];
+    if (!art) {
+      art = { id: CD.uid("art"), name: title, subject: m.subject || "其他", grade: m.grade || "",
+              textbook: m.publisher || "", fav: false, content: content };
+      S.articles.push(art);
+    } else {
+      art.content = content;
+    }
+    if (S.recite.queue.indexOf(art.id) < 0) S.recite.queue.push(art.id);
+    S.recite.articleId = art.id;
+    S.recite.index = 0;
+    /* v4.8：卡上只留一行「单元 · 课名」，整篇课文留给带背 */
+    S.earlyRead.title = title;
+    S.earlyRead.text = title;
+    S.earlyRead.date = CD.ymd();
+    const card = S.cards.filter(function (c) { return c.type === "task"; })[0];
+    if (card) { card.data.text = title; card.data.mode = "text"; }
+    S.textbook.picks = { unit: ui, lesson: li };
     CD.save();
-    CD.go("earlyread");
-    setTimeout(function () {
-      CD.actions["early-from-lesson"]();
-    }, 80);
+    CD.go("recite");
+    CD.toast("已加入带背，桌面卡也换成了这一课", "ok");
   };
 
   CD.actions["pkg-export"] = function () {
@@ -6497,11 +6477,11 @@ CD.validatePackage = function (obj) {
     "<h3 style='margin:0 0 6px'>这是什么</h3>" +
     "<p>面向中小学教师的<strong>数字化教室桌面</strong>：打开就是教室那台电脑的桌面，早上第一件事——早读任务，就摆在正中间。左边是导航，桌面上的卡片可以随便拖、随便改大小。</p>" +
     "<h3>每天怎么用</h3>" +
-    "<ol><li><strong>早读中心</strong>：写今天要读的东西，存下来；点「送进带背」。</li>" +
+    "<ol><li><strong>教材资源</strong>：选好一课，点右边那行的「加入带背」——这一课直接进带背，桌面任务卡也跟着换成这一课的字；想临时加两句，就在桌面卡上直接改。</li>" +
     "<li><strong>早读打卡</strong>：点名字就打卡，已打卡的会显示几点打的；可以抽一个还没打的、生成截图、把今天存档（同一天能存很多份，存的时候写个备注）；历史里能查看、点名字改、也能删——今天这条和存好的每一份都能点名字改、也都能删。</li>" +
     "<li><strong>全班带背</strong>：投到教室大屏上，一句一句念；音浪会跟着全班的读书声起伏（点开先动，允许麦克风后才真收音）；全屏后控制栏移上去才出来。</li>" +
     "<li><strong>个人背</strong>：先听示范（TTS），再跟读，够分了自动过关，同时记进今天的打卡。</li>" +
-    "<li><strong>扫码投屏</strong>（左边「教室」里）：把这篇课文做成二维码，手机扫了就在手机上打开同一篇；带背页右上也有「投到手机」直达。</li>" +
+    "<li><strong>扫码投屏</strong>（左边「教室」里）：电脑上开着「接收」，手机扫二维码就能当遥控器——手机上挑一篇点「投到电脑」，这台电脑马上大字显示，手机上还能遥控上一句下一句。不用装 App，也不用连同一个 WiFi。</li>" +
     "<li>左边导航右上角的小箭头可以收起，只留图标，教室电脑屏幕小的时候更清爽。</li></ol>" +
     "<h3>五个阶段做了些什么</h3>" +
     "<p><strong>一 · 桌面框架</strong>：状态栏、导航栏、可拖动缩放的卡片、自动保存。<br>" +
@@ -6536,41 +6516,11 @@ CD.validatePackage = function (obj) {
 (function () {
   "use strict";
 
-  /* ---------- UTF-8 → base64url ---------- */
-  function b64uEncode(str) {
-    const bytes = new TextEncoder().encode(str);
-    let bin = "";
-    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-  }
-  function b64uDecode(s) {
-    s = String(s).replace(/-/g, "+").replace(/_/g, "/");
-    while (s.length % 4) s += "=";
-    const bin = atob(s);
-    const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    return new TextDecoder().decode(bytes);
-  }
-
-  CD.castPack = function (art) {
-    return b64uEncode(JSON.stringify({ n: art ? art.name : "", c: art ? art.content : "" }));
-  };
   function baseUrl() {
     return location.origin && location.origin !== "null"
       ? location.origin + location.pathname
       : String(location.href).split("#")[0];
   }
-  CD.castUrl = function (art) { return baseUrl() + "#cast=" + CD.castPack(art); };
-  CD.parseCast = function () {
-    const h = String(location.hash || "");
-    const i = h.indexOf("#cast=");
-    if (i < 0) return null;
-    try {
-      const o = JSON.parse(b64uDecode(h.slice(i + 6)));
-      if (!o || typeof o.c !== "string") return null;
-      return o;
-    } catch (e) { return null; }
-  };
   CD.parsePush = function () {
     const h = String(location.hash || "");
     const i = h.indexOf("#push=");
@@ -6737,7 +6687,6 @@ CD.validatePackage = function (obj) {
   /* ================= 视图：扫码投屏 ================= */
   CD.views.tuoping = function (root) {
     if (!esIn && !castSkipAuto) startReceive();   // 进这页就自动开着接收，不用手点
-    const tab = CD.S.ui.castTab === "view" ? "view" : "push";
     const room = CD.CH.room();
     const art = CD.activeArticle();
     const isFile = location.protocol === "file:";
@@ -6747,48 +6696,15 @@ CD.validatePackage = function (obj) {
     root.innerHTML =
       '<div class="view-head">' +
       '<div><div class="view-title">' + CD.icon("i-link") + "扫码投屏</div>" +
-      '<div class="view-sub">手机扫一下就能把课文投到这台电脑上——不用连同一个 WiFi，办公室、走廊都能投。</div></div>' +
+      '<div class="view-sub">手机扫码当遥控器：手机上挑一篇点一下，这台电脑就大字显示，还能遥控上一句／下一句。不用连同一个 WiFi。</div></div>' +
       '<div class="view-actions">' +
       '<button class="btn' + (on ? " primary" : "") + '" data-act="cast-toggle">' +
       (on ? CD.icon("i-pause") + "停止接收" : CD.icon("i-play") + "开启接收") + "</button>" +
       '<button class="btn" data-act="cast-newroom">' + CD.icon("i-restore") + "换房间号</button>" +
       "</div></div>" +
-      '<div class="tabs" style="margin-bottom:16px;width:fit-content">' +
-      '<button class="tab' + (tab === "push" ? " active" : "") + '" data-act="cast-tab" data-t="push">' + CD.icon("i-mic") + " 手机 → 电脑</button>" +
-      '<button class="tab' + (tab === "view" ? " active" : "") + '" data-act="cast-tab" data-t="view">' + CD.icon("i-bookopen") + " 电脑 → 手机</button>" +
-      "</div>" +
       '<div id="castBody"></div>';
 
     const body = root.querySelector("#castBody");
-
-    if (tab === "view") {
-      body.innerHTML =
-        (isFile ? '<div class="panel" style="border-color:#EBD6B6;background:#FDF6EA"><div class="panel-body" style="font-size:13px;line-height:1.8">' +
-          "这个文件是本地双击打开的，手机扫了打不开；要用这个方向，请用网页版（candy99nine.github.io/classdesk）。</div></div>" : "") +
-        '<div class="panel" style="margin-top:' + (isFile ? "16" : "0") + 'px"><div class="panel-body"><div class="qr-wrap">' +
-        '  <div class="qr-box"><canvas id="qrCv"></canvas></div>' +
-        '  <div class="qr-side">' +
-        '    <div class="field"><label class="label">投送这篇</label><select class="select" id="castArt">' +
-        CD.S.articles.map(function (a) { return '<option value="' + a.id + '"' + (art && a.id === art.id ? " selected" : "") + ">" + CD.esc(a.name) + "</option>"; }).join("") +
-        "    </select></div>" +
-        '    <div class="field"><label class="label">链接</label><div class="row">' +
-        '      <input class="input" id="castLink" readonly style="flex:1;min-width:200px">' +
-        '      <button class="btn" data-act="cast-copy">' + CD.icon("i-link") + "复制</button></div></div>" +
-        '    <div class="hint">链接里带着课文内容，手机上不用登录，打开就能看。</div>' +
-        "  </div></div></div></div>";
-      const cv = body.querySelector("#qrCv");
-      function paintQ() {
-        const id = body.querySelector("#castArt").value;
-        const a = CD.S.articles.filter(function (x) { return x.id === id; })[0] || art;
-        const url = CD.castUrl(a);
-        CD.drawQR(cv, url, 220);
-        body.querySelector("#castLink").value = url;
-        CD._castTarget = a;
-      }
-      paintQ();
-      body.querySelector("#castArt").addEventListener("change", paintQ);
-      return;
-    }
 
     /* —— 手机 → 电脑 —— */
     body.innerHTML =
@@ -6805,7 +6721,8 @@ CD.validatePackage = function (obj) {
       "      手机那个页面还能遥控上一句／下一句" +
       "    </div>" +
       '    <div class="row"><button class="btn sm" data-act="cast-copylink">' + CD.icon("i-link") + "复制手机地址</button>" +
-      '    <button class="btn sm ghost" data-act="cast-test">' + CD.icon("i-sparkle") + "发个测试" + "</button></div>" +
+      '    <button class="btn sm ghost" data-act="cast-test">' + CD.icon("i-sparkle") + "发个测试" + "</button>" +
+      '    <button class="btn sm ghost" data-act="cast-download">' + CD.icon("i-download") + "存二维码" + "</button></div>" +
       '    <div class="field" style="margin-top:12px"><label class="label">手机地址</label>' +
       '      <input class="input" id="pushLink" readonly value="' + CD.esc(pushUrl) + '"></div>' +
       (isFile ? '    <div class="hint" style="margin-top:8px;color:#B08A4E">现在是本地文件，手机扫了打不开；要用网页版（candy99nine.github.io/classdesk）才通。</div>' : "") +
@@ -6825,11 +6742,6 @@ CD.validatePackage = function (obj) {
     setState(castState);
   };
 
-  CD.actions["cast-tab"] = function (el) {
-    CD.S.ui.castTab = el.getAttribute("data-t");
-    CD.save();
-    CD.render();
-  };
   CD.actions["cast-toggle"] = function () {
     if (esIn) { castSkipAuto = true; stopReceive(); CD.toast("接收停了，下次进这页不会自己开", "ok", 3400); }
     else {
@@ -6864,19 +6776,8 @@ CD.validatePackage = function (obj) {
     const art = CD.S.articles.filter(function (a) { return a.id === id; })[0];
     if (art) castShow(art);
   };
-  CD.actions["cast-copy"] = function () {
-    const inp = document.getElementById("castLink");
-    if (!inp) return;
-    inp.removeAttribute("readonly"); inp.select();
-    try { document.execCommand("copy"); CD.toast("链接复制好了", "ok"); } catch (e) { }
-    inp.setAttribute("readonly", "readonly");
-  };
-  CD.actions["cast-preview"] = function () {
-    const a = CD._castTarget || CD.activeArticle();
-    window.open(CD.castUrl(a), "_blank", "noopener");
-  };
   CD.actions["cast-download"] = function () {
-    const cv = document.getElementById("qrCv");
+    const cv = document.getElementById("pushCv");
     if (!cv) return;
     cv.toBlob(function (blob) {
       if (!blob) { CD.toast("下载失败", "err"); return; }
@@ -6983,50 +6884,6 @@ CD.validatePackage = function (obj) {
     });
 
     window.addEventListener("beforeunload", function () { if (esM) try { esM.close(); } catch (e) { } });
-  };
-  /* ================= 手机端：只读大字页（#cast=） ================= */
-  CD.renderCast = function (cast) {
-    const app = document.getElementById("shell");
-    if (!app) return;
-    document.body.classList.add("immersive");
-    const text = String(cast.c || "");
-    const lines = CD.splitSentences(text);
-    let i = 0;
-
-    app.innerHTML =
-      '<main id="stage" style="padding:18px"><div class="view" style="max-width:760px;margin:0 auto">' +
-      '<div class="row between" style="margin-bottom:10px"><div class="hint">' + CD.esc(cast.n || "投屏内容") + "</div>" +
-      '<div class="hint" id="castPos">1 / ' + Math.max(1, lines.length) + "</div></div>" +
-      '<div id="cLine" style="min-height:56vh;display:flex;align-items:center;justify-content:center;text-align:center;' +
-      'font-size:30px;line-height:1.85;font-weight:700;letter-spacing:.5px;padding:10px 4px"></div>' +
-      '<div class="row" style="margin-top:16px;gap:10px">' +
-      '<button class="btn" id="castPrev" data-cast="prev">上一句</button>' +
-      '<button class="btn primary" id="castNext" data-cast="next">下一句</button>' +
-      '<button class="btn" id="castBig" data-cast="big">字大点</button>' +
-      "</div></div></main>";
-
-    function paint() {
-      const st = document.getElementById("cLine");
-      const pos = document.getElementById("castPos");
-      if (st) st.textContent = lines[i] || text.slice(0, 200);
-      if (pos) pos.textContent = (i + 1) + " / " + Math.max(1, lines.length);
-    }
-    function go(d) { i = Math.max(0, Math.min(lines.length - 1, i + d)); paint(); }
-    paint();
-    const prev = document.getElementById("castPrev"), next = document.getElementById("castNext");
-    if (prev) prev.addEventListener("click", function () { go(-1); });
-    if (next) next.addEventListener("click", function () { go(1); });
-    const stage = document.getElementById("cLine");
-    if (stage) stage.addEventListener("click", function () { go(1); });
-    const big = document.getElementById("castBig");
-    const SIZES = [30, 38, 46, 56];
-    let si = 0;
-    if (big) big.addEventListener("click", function (ev) {
-      ev.stopPropagation();
-      si = (si + 1) % SIZES.length;
-      if (stage) stage.style.fontSize = SIZES[si] + "px";
-      big.textContent = SIZES[si] >= 46 ? "再大点" : "字大点";
-    });
   };
 })();
 /* ==========================================================
@@ -7252,7 +7109,6 @@ CD.validatePackage = function (obj) {
 
   const VIEW_CHOICES = [
     { view: "desktop", label: "桌面首页", icon: "i-home" },
-    { view: "earlyread", label: "早读中心", icon: "i-sun" },
     { view: "checkin", label: "早读打卡", icon: "i-check" },
     { view: "recite", label: "全班带背", icon: "i-bookopen" },
     { view: "personal", label: "个人背", icon: "i-mic" },
@@ -7350,7 +7206,7 @@ CD.validatePackage = function (obj) {
     CD.S.nav.push({
       id: CD.uid("n"), kind: "view", view: view, label: meta.label,
       icon: meta.icon, visible: true,
-      group: ["desktop", "earlyread", "tuoping"].indexOf(view) >= 0 ? "教室" : "教学"
+      group: ["desktop", "tuoping"].indexOf(view) >= 0 ? "教室" : "教学"
     });
     CD.save(); CD.closeModal(); CD.render();
     CD.toast("加回来了", "ok");
@@ -7378,16 +7234,6 @@ CD.validatePackage = function (obj) {
       const spP = CD.$("#splash");
       if (spP) spP.classList.add("off");
       CD.renderPush(pushRoom);
-      return;
-    }
-
-    // 扫码投屏：链接里带着课文，直接进只读大字页
-    let cast = null;
-    try { cast = CD.parseCast && CD.parseCast(); } catch (e) { cast = null; }
-    if (cast) {
-      const sp0 = CD.$("#splash");
-      if (sp0) sp0.classList.add("off");
-      CD.renderCast(cast);
       return;
     }
 
