@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-ClassDesk v5.1 · 2026-12-11
+ClassDesk v5.5 · 2026-12-12
 · 删掉「早读中心」这一页。同一个"今天读什么"原来在早读中心、桌面任务卡、带背里各存一份，
   三处互不同步，越用越乱。现在只留一条路：
   教材资源 → 某一课点「加入带背」→ 这一课进带背队列，桌面任务卡同时换成这一课的内容；
@@ -13,6 +13,11 @@ ClassDesk v5.1 · 2026-12-11
   第一次用要在地址栏的麦克风图标那里点「允许」；要是弹“连不上语音服务”，说明网没通，用输入法就行。
 · 扫码投屏只留「手机 → 电脑」：手机扫码当遥控器，电脑上大字显示、还能遥控上一句下一句；
   「电脑 → 手机」那一半删了（学生不会拿手机看）。
+· 应用中心能直接加本地 HTML：粘贴源码或选一个 .html 文件，存进来在框里打开；
+  只认单文件，别超 1.5 MB，外面引用的图片和脚本不会跟过来。
+· 新手引导扩到九步，顺序按左侧导航从上到下：桌面首页、扫码投屏、早读打卡、全班带背、个人背、学生名单、教材资源、应用中心、设置备份。
+· 早读打卡的名字卡片默认放大一号；页面上「- / +」可以自己再调大小，设置会记住。
+· 修个人背：点「开始跟读」不再自动把句子念出来（那是「听示范」的事）；先听示范，再自己念。
 · 同一课重复加不会再多一份，只更新正文。
 · 任务卡的字再多，底下的 打卡 / 带背 / 配图 也不会被挤到看不见（按钮固定在卡片底部）。
 · 其余同 v4.6：名单直接粘、备份复制 / 粘贴（也认「班级打卡」网页的备份）、两栏打卡、防手快、
@@ -665,20 +670,11 @@ body[data-theme="mint"]{--accent:#8FBFA8;--accent-deep:#5F9579;--accent-soft:#E0
 .ck-col-head .dot{width:8px;height:8px;border-radius:50%;background:var(--line-2)}
 .ck-col.pending .ck-col-head .dot{background:var(--gold)}
 .ck-col.done .ck-col-head .dot{background:var(--accent)}
-.chip-stu{
-  display:inline-flex;align-items:center;gap:6px;
-  padding:8px 14px;border-radius:12px;
-  font-size:14px;font-weight:600;border:1px solid var(--line-2);
-  background:var(--paper-soft);color:var(--ink);
-  transition:transform .12s,box-shadow .16s,background .16s,border-color .16s;
-}
-.ck-grid{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
 .chip-stu:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(84,99,86,.12);border-color:var(--accent)}
 .chip-stu.ok{
   background:linear-gradient(150deg,var(--accent-soft),#fff);
   border-color:rgba(143,174,150,.6);color:var(--accent-deep);
 }
-.chip-stu .tm{font-family:var(--font-num);font-size:11px;font-weight:600;opacity:.72}
 .chip-stu.pop{animation:chipPop .35s cubic-bezier(.2,.9,.3,1.3)}
 @keyframes chipPop{0%{transform:scale(.86)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
 .ck-empty{color:var(--ink-3);font-size:12.5px;padding:8px 0}
@@ -982,7 +978,28 @@ body[data-mode="board"] .seg button.active,body[data-mode="board"] .tab.active{b
 .av-emo button:hover{border-color:var(--accent);background:#fff;transform:translateY(-1px)}
 
 /* ---------- 打卡页：背景音浪（移植自 v1.5） ---------- */
-.ck-wrap{position:relative;min-height:100%}
+.ck-wrap{position:relative;min-height:100%;--ck-scale:1.15}
+.ck-size-bar{display:inline-flex;align-items:center;gap:6px;padding:2px 6px;border:1px solid var(--line-2);border-radius:12px;background:var(--paper-soft)}
+.ck-size-num{font-family:var(--font-num);font-size:12.5px;font-weight:700;color:var(--ink-2);min-width:42px;text-align:center}
+/* chip-stu 基础样式（历史明细等别处也复用，保持原样） */
+.chip-stu{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:8px 14px;border-radius:12px;
+  font-size:14px;font-weight:600;border:1px solid var(--line-2);
+  background:var(--paper-soft);color:var(--ink);
+  transition:transform .12s,box-shadow .16s,background .16s,border-color .16s;
+}
+/* 打卡页：名字卡片按 --ck-scale 整体放大，历史明细里的不受影响 */
+.ck-wrap .ck-grid{gap:calc(8px*var(--ck-scale,1.15))}
+.ck-wrap .chip-stu{
+  gap:calc(6px*var(--ck-scale,1.15));
+  padding:calc(8px*var(--ck-scale,1.15)) calc(14px*var(--ck-scale,1.15));
+  border-radius:calc(12px*var(--ck-scale,1.15));
+  font-size:calc(14px*var(--ck-scale,1.15));
+}
+.ck-wrap .chip-stu .av{width:calc(26px*var(--ck-scale,1.15));height:calc(26px*var(--ck-scale,1.15));font-size:calc(12px*var(--ck-scale,1.15))}
+.ck-wrap .chip-stu .tm{font-family:var(--font-num);font-size:calc(11px*var(--ck-scale,1.15));font-weight:600;opacity:.72}
+.ck-wrap .chip-stu .av.emo{font-size:calc(16px*var(--ck-scale,1.15))}
 .ck-wave{
   position:absolute;left:-28px;top:-28px;width:calc(100% + 56px);height:calc(100% + 56px);
   pointer-events:none;z-index:0;opacity:0;transition:opacity .6s ease;
@@ -1479,7 +1496,7 @@ CD.tableToNames = function (table) { return CD.rowsToNames(table); };
 CD.DEFAULT_APPS = [
   { id: "app_checkin", name: "早读打卡", icon: "i-check", cat: "早读", url: "https://candy99nine.github.io/classname/", desc: "班级早读 / 背诵打卡，名单管理", open: "iframe", inNav: true, onDesk: false },
   { id: "app_dictation", name: "抓娃娃听写", icon: "i-game", cat: "课堂", url: "https://candy99nine.github.io/catch-doll-dictation/", desc: "单词听写小游戏，抓娃娃主题", open: "iframe", inNav: false, onDesk: true },
-  { id: "app_mario", name: "单词闯关·马里奥", icon: "i-game", cat: "小游戏", url: "https://candy99nine.github.io/mariowords", desc: "她上线过的单词闯关游戏", open: "tab", inNav: false, onDesk: true },
+  { id: "app_mario", name: "单词闯关·马里奥", icon: "i-game", cat: "小游戏", url: "https://candy99nine.github.io/mariowords", desc: "单词闯关游戏", open: "tab", inNav: false, onDesk: true },
 
 ];
 
@@ -1617,6 +1634,7 @@ CD.defaultState = function () {
     checkin: { date: "", passed: {} },
     avatars: {},
     checkinWave: false,
+    cardScale: 1.15,   // 打卡页名字卡片大小（0.8 ~ 1.6）
     castRoom: "",      // 手机推送的房间号
     castText: "",      // 手机推来的临时文字
     checkinHistory: [],
@@ -1667,6 +1685,8 @@ CD.migrate = function (s) {
   if (!s.geren.done) s.geren.done = {};
   if (!s.avatars || typeof s.avatars !== "object") s.avatars = {};
   if (s.checkinWave == null) s.checkinWave = false;
+  if (s.cardScale == null) s.cardScale = 1.15;
+  s.cardScale = Math.min(1.6, Math.max(0.8, Number(s.cardScale) || 1.15));
   if (!Array.isArray(s.recite.queue)) s.recite.queue = [];
   if (s.recite.pattern == null) s.recite.pattern = 0;
   if (s.recite.rate == null) s.recite.rate = 0.9;
@@ -1716,14 +1736,18 @@ CD.migrate = function (s) {
     });
     // 「教师工作台」这个入口不要了（应用中心里的那张卡，桌面上摆着的同名卡片一起清）
     s.apps = (s.apps || []).filter(function (a) { return a.id !== "app_teacher"; });
+    // 旧存档里的应用说明去掉“她上线过的”字样
+    (s.apps || []).forEach(function (a) {
+      if (a.desc === "她上线过的单词闯关游戏") a.desc = "单词闯关游戏";
+    });
     if (Array.isArray(s.cards)) {
       s.cards = s.cards.filter(function (c) {
         return !(c && c.type === "app" && c.data && c.data.appId === "app_teacher");
       });
     }
-    // 补上她上线过的两个小游戏
+    // 补上两个小游戏
     [
-      { id: "app_mario", name: "单词闯关·马里奥", icon: "i-game", cat: "小游戏", url: "https://candy99nine.github.io/mariowords", desc: "她上线过的单词闯关游戏", open: "tab", inNav: false, onDesk: true },
+      { id: "app_mario", name: "单词闯关·马里奥", icon: "i-game", cat: "小游戏", url: "https://candy99nine.github.io/mariowords", desc: "单词闯关游戏", open: "tab", inNav: false, onDesk: true },
     
     ].forEach(function (def) {
       if (!(s.apps || []).some(function (a) { return a.id === def.id; })) s.apps.push(def);
@@ -3142,13 +3166,17 @@ CD.validatePackage = function (obj) {
       '<button class="btn" data-act="ck-pattern" title="换一种音浪形状，带背页跟着一起变">' + CD.icon("i-sparkle") +
       ((CD.WAVE_PATTERNS || [])[S.recite.pattern || 0] || "音符") + "</button>" +
       '<button class="btn" data-act="ck-pick">' + CD.icon("i-sparkle") + "抽个没打的</button>" +
+      '<span class="ck-size-bar" title="调节名字卡片大小">' +
+      '<button class="btn sm" data-act="ck-size-minus" title="卡片变小">−</button>' +
+      '<span class="ck-size-num" id="ckScaleNum">' + Math.round((S.cardScale || 1.15) * 100) + "%</span>" +
+      '<button class="btn sm" data-act="ck-size-plus" title="卡片变大">＋</button></span>' +
       '<button class="btn" data-act="ck-shot">' + CD.icon("i-image") + "生成截图</button>" +
       '<button class="btn" data-act="ck-save" title="同一天可以存很多份，存的时候写个备注">' + CD.icon("i-save") + "存档今天</button>" +
       '<button class="btn" data-act="ck-history">' + CD.icon("i-list") + "历史记录</button>" +
       '<button class="btn soft" data-act="go" data-view="recite">' + CD.icon("i-bookopen") + "打完去带背</button>" +
       '<button class="btn danger" data-act="ck-reset">' + CD.icon("i-restore") + "重新开始</button>" +
       "</div></div>" +
-      '<div class="ck-wrap' + (waveOn ? " wave-on" : "") + '">' +
+      '<div class="ck-wrap' + (waveOn ? " wave-on" : "") + '" style="--ck-scale:' + (S.cardScale || 1.15) + '">' +
       '  <canvas class="ck-wave" id="ckCv"></canvas>' +
       '  <div class="ck">' +
       '  <div class="ck-stat">' +
@@ -3253,6 +3281,16 @@ CD.validatePackage = function (obj) {
   };
 
   CD.actions["ck-import"] = function () { CD.openRosterImport(); };
+
+  /* 打卡卡片大小：0.8 ~ 1.6，步进 0.1；设置存进状态，下次进来还是这个大小 */
+  function setCardScale(v) {
+    v = Math.round(v * 100) / 100;
+    v = Math.min(1.6, Math.max(0.8, v));
+    CD.S.cardScale = v;
+    CD.save(); CD.render();
+  }
+  CD.actions["ck-size-minus"] = function () { setCardScale((CD.S.cardScale || 1.15) - 0.1); };
+  CD.actions["ck-size-plus"] = function () { setCardScale((CD.S.cardScale || 1.15) + 0.1); };
 
   /* v2.3 · 存档：同一天可以存很多份，每份带备注；历史里能看、能改、能删 */
   CD.actions["ck-save"] = async function () {
@@ -4602,7 +4640,8 @@ CD.validatePackage = function (obj) {
       heard = "";
       for (let i = 0; i < e.results.length; i++) heard += e.results[i][0].transcript;
     };
-    if (c.zh) { try { speakLine(c.line); } catch (e) { } }
+    /* v5.2：开始跟读不再自动朗读句子；如果上一句示范还在念，先停掉，避免压过学生的声音 */
+    try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { }
     asr.onerror = function (e) {
       if (btn) { btn.classList.remove("listening"); btn.innerHTML = CD.icon("i-mic") + "开始跟读"; }
       const msg = e.error === "not-allowed" ? "麦克风被拒绝了，点地址栏的小锁允许一下" :
@@ -5544,17 +5583,34 @@ CD.validatePackage = function (obj) {
     "i-sparkle", "i-folder", "i-file", "i-link", "i-box", "i-sun", "i-users", "i-pie", "i-image"
   ];
 
+  CD._blobUrl = null;
+  CD._htmlBlob = function (html) {
+    if (CD._blobUrl) { try { URL.revokeObjectURL(CD._blobUrl); } catch (e) { } }
+    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+    CD._blobUrl = URL.createObjectURL(blob);
+    return CD._blobUrl;
+  };
   CD.openApp = function (id) {
     const app = CD.S.apps.filter(function (a) { return a.id === id; })[0];
     if (!app) { CD.toast("这个应用已经不在了", "warn"); return; }
-    if (!app.url) { CD.toast("这个应用还没有网址", "warn"); return; }
-    if (app.open === "tab") { window.open(app.url, "_blank", "noopener"); return; }
+    const kind = app.kind || "url";
+    let src = "";
+    if (kind === "html") {
+      if (!app.html) { CD.toast("这个应用的源码没存上", "warn"); return; }
+      src = CD._htmlBlob(app.html);
+    } else {
+      if (!app.url) { CD.toast("这个应用还没有网址", "warn"); return; }
+      src = app.url;
+    }
+    if (app.open === "tab") { window.open(src, "_blank", "noopener"); return; }
     CD.modal({
       title: app.name,
       wide: true,
-      body: '<iframe src="' + CD.esc(app.url) + '" style="width:100%;height:66vh;border:0;border-radius:14px;background:#fff" referrerpolicy="no-referrer"></iframe>' +
-        '<div class="hint" style="margin-top:8px">如果这里是空白，说明这个网站不允许被嵌入，点右下角「新标签」打开。</div>' +
-        '<div class="row" style="margin-top:10px"><button class="btn sm" data-act="app-tab" data-url="' + CD.esc(app.url) + '">' + CD.icon("i-link") + "新标签打开</button></div>"
+      body: '<iframe src="' + CD.esc(src) + '" style="width:100%;height:66vh;border:0;border-radius:14px;background:#fff" referrerpolicy="no-referrer"></iframe>' +
+        '<div class="hint" style="margin-top:8px">' + (kind === "html"
+          ? "这是本地 HTML，单文件才能跑；它引用的外部图片、脚本不会跟过来。"
+          : "如果这里是空白，说明这个网站不允许被嵌入，点右下角「新标签」打开。") + "</div>" +
+        '<div class="row" style="margin-top:10px"><button class="btn sm" data-act="app-tab" data-url="' + CD.esc(src) + '">' + CD.icon("i-link") + "新标签打开</button></div>"
     });
   };
   CD.actions["app-tab"] = function (el) { window.open(el.getAttribute("data-url"), "_blank", "noopener"); };
@@ -5622,22 +5678,55 @@ CD.validatePackage = function (obj) {
     CD.render();
   };
 
-  function appFields(app) {
-    const f = [
-      { key: "name", label: "应用名称", value: app ? app.name : "", placeholder: "抓娃娃听写" },
-      { key: "url", label: "网址", value: app ? app.url : "", placeholder: "https://" },
-      { key: "cat", label: "分类", value: app ? app.cat : "工具", placeholder: "早读 / 课堂 / 工具 / 小游戏" },
-      { key: "desc", label: "一句话说明", value: app ? app.desc : "" }
-    ];
-    return f;
+  function appFormHTML(app) {
+    const kind = app ? (app.kind || "url") : "url";
+    let h = '<div class="field"><label class="label">类型</label><select class="select" name="kind" id="appKind">' +
+      '<option value="url"' + (kind === "url" ? " selected" : "") + ">网址（网页链接）</option>" +
+      '<option value="html"' + (kind === "html" ? " selected" : "") + ">本地 HTML 文件</option></select></div>";
+    h += '<div class="field" data-kind="url"><label class="label">网址</label>' +
+      '<input class="input" name="url" value="' + CD.esc(app ? app.url : "") + '" placeholder="https://"></div>';
+    h += '<div class="field" data-kind="html" style="display:none"><label class="label">HTML 源码</label>' +
+      '<textarea class="textarea" name="html" rows="8" placeholder="把 .html 文件里的全部内容粘到这里；也可以点下面选文件">' +
+      CD.esc(app ? (app.html || "") : "") + "</textarea>" +
+      '<div class="row" style="margin-top:8px"><input type="file" id="appHtmlFile" accept=".html,.htm,text/html">' +
+      '<span class="hint">只支持单文件，别超 1.5 MB；引用的外部图片/脚本不会跟过来。</span></div></div>';
+    h += '<div class="field"><label class="label">应用名称</label>' +
+      '<input class="input" name="name" value="' + CD.esc(app ? app.name : "") + '" placeholder="抓娃娃听写"></div>';
+    h += '<div class="field"><label class="label">分类</label>' +
+      '<input class="input" name="cat" value="' + CD.esc(app ? app.cat : "工具") + '" placeholder="早读 / 课堂 / 工具 / 小游戏"></div>';
+    h += '<div class="field"><label class="label">一句话说明</label>' +
+      '<input class="input" name="desc" value="' + CD.esc(app ? app.desc : "") + '"></div>';
+    return h;
+  }
+
+  function bindAppForm(mask) {
+    const kSel = mask.querySelector('[name="kind"]');
+    if (kSel) {
+      const toggle = function () {
+        const k = kSel.value;
+        mask.querySelectorAll('[data-kind]').forEach(function (f) {
+          f.style.display = f.getAttribute("data-kind") === k ? "" : "none";
+        });
+      };
+      kSel.addEventListener("change", toggle);
+      toggle();
+    }
+    const file = mask.querySelector("#appHtmlFile");
+    if (file) file.addEventListener("change", function () {
+      const f = file.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = function () {
+        mask.querySelector('[name="html"]').value = String(reader.result || "");
+        const nameEl = mask.querySelector('[name="name"]');
+        if (nameEl && !nameEl.value) nameEl.value = f.name.replace(/\.[^.]+$/, "");
+      };
+      reader.readAsText(f, "utf-8");
+    });
   }
 
   CD.actions["app-new"] = async function () {
-    let html = "";
-    appFields(null).forEach(function (f) {
-      html += '<div class="field"><label class="label">' + f.label + '</label>' +
-        '<input class="input" name="' + f.key + '" value="' + CD.esc(f.value || "") + '" placeholder="' + CD.esc(f.placeholder || "") + '"></div>';
-    });
+    let html = appFormHTML(null);
     html += '<div class="field"><label class="label">图标</label><div class="chips" id="iconPick">' +
       CD.ICON_CHOICES.map(function (ic, i) {
         return '<button type="button" class="chip' + (i === 0 ? " active" : "") + '" data-ic="' + ic + '">' + CD.icon(ic) + "</button>";
@@ -5660,6 +5749,7 @@ CD.validatePackage = function (obj) {
           b.classList.add("active");
           mask.querySelector('[name="icon"]').value = b.getAttribute("data-ic");
         });
+        bindAppForm(mask);
       }
     });
   };
@@ -5668,11 +5758,7 @@ CD.validatePackage = function (obj) {
     const id = el.getAttribute("data-id");
     const app = CD.S.apps.filter(function (a) { return a.id === id; })[0];
     if (!app) return;
-    let html = "";
-    appFields(app).forEach(function (f) {
-      html += '<div class="field"><label class="label">' + f.label + '</label>' +
-        '<input class="input" name="' + f.key + '" value="' + CD.esc(f.value || "") + '" placeholder="' + CD.esc(f.placeholder || "") + '"></div>';
-    });
+    let html = appFormHTML(app);
     html += '<div class="field"><label class="label">图标</label><div class="chips" id="iconPick">' +
       CD.ICON_CHOICES.map(function (ic) {
         return '<button type="button" class="chip' + (ic === app.icon ? " active" : "") + '" data-ic="' + ic + '">' + CD.icon(ic) + "</button>";
@@ -5696,6 +5782,7 @@ CD.validatePackage = function (obj) {
           b.classList.add("active");
           mask.querySelector('[name="icon"]').value = b.getAttribute("data-ic");
         });
+        bindAppForm(mask);
       }
     });
   };
@@ -5705,11 +5792,18 @@ CD.validatePackage = function (obj) {
     const m = CD.$("#modalRoot");
     const g = function (n) { const x = m.querySelector('[name="' + n + '"]'); return x ? x.value : ""; };
     const gb = function (n) { const x = m.querySelector('[name="' + n + '"]'); return x ? x.checked : false; };
+    const kind = g("kind") || "url";
     const url = g("url").trim();
-    if (!/^https?:\/\//i.test(url) && url) { CD.toast("网址要以 http:// 或 https:// 开头", "warn", 3500); return; }
+    const html = g("html").trim();
+    if (kind === "url" && url && !/^https?:\/\//i.test(url)) { CD.toast("网址要以 http:// 或 https:// 开头", "warn", 3500); return; }
+    if (kind === "html" && !html) { CD.toast("HTML 源码不能空", "warn", 3500); return; }
+    if (kind === "html" && html.length > 1500000) { CD.toast("文件太大（超 1.5 MB），浏览器存不下", "warn", 4000); return; }
     const obj = {
       name: g("name").trim() || "未命名应用",
-      url: url, cat: g("cat").trim() || "其他",
+      kind: kind,
+      url: kind === "url" ? url : "",
+      html: kind === "html" ? html : "",
+      cat: g("cat").trim() || "其他",
       desc: g("desc").trim(), icon: g("icon") || "i-grid",
       open: g("open") || "iframe", inNav: gb("inNav"), onDesk: gb("onDesk")
     };
@@ -6896,11 +6990,15 @@ CD.validatePackage = function (obj) {
   const STEPS = [
     {
       title: "一分钟，看一圈就会了",
-      text: "中间这张就是你每天打开的桌面：早读任务、提醒、课程表都在上面。卡片能拖，右下角能拉着改大小。"
+      text: "中间这张就是你每天打开的桌面：早读任务、提醒、课程表都在上面。卡片能拖，右下角能拉着改大小；点右上角「全屏」，可以直接把它当电脑桌面用。"
+    },
+    {
+      sel: '[data-nav="n_cast"]', view: "tuoping", title: "扫码投屏 · 手机遥控大屏",
+      text: "这是特色功能：电脑开着接收，手机扫个码就能当遥控器——挑一篇投到大屏上，还能遥控上一句、下一句；不用装 App，也不用连同一个 WiFi。"
     },
     {
       sel: '[data-nav="n_checkin"]', view: "checkin", title: "早读打卡",
-      text: "点名字就打卡，已经打的会显示几点；还能抽一个没打的，也能一键生成截图。"
+      text: "点名字就打卡，已经打的会显示几点；还能抽一个没打的、生成截图。名字卡片默认放大了一号，旁边「− ＋」可以再调大小。"
     },
     {
       sel: '[data-nav="n_recite"]', view: "recite", title: "全班带背",
@@ -6909,6 +7007,18 @@ CD.validatePackage = function (obj) {
     {
       sel: '[data-nav="n_personal"]', view: "personal", title: "个人背",
       text: "先听示范，再跟读；够分自动过关，同时记进今天的打卡。"
+    },
+    {
+      sel: '[data-nav="n_students"]', view: "students", title: "学生名单",
+      text: "在这里把学生名单粘贴进来，之后打卡、抽人都从这份名单来；名单随时能改。"
+    },
+    {
+      sel: '[data-nav="n_textbook"]', view: "textbook", title: "教材资源",
+      text: "装好教材资源包，选好一课点「加入带背」，这一课就进了带背队列，桌面任务卡也会跟着换。"
+    },
+    {
+      sel: '[data-nav="n_apps"]', view: "apps", title: "应用中心",
+      text: "自己做的小网页、常用工具都挂到这里：加个网址，或者把本地 HTML 存进来，点开就是。"
     },
     {
       sel: "#btnFootSettings", view: "settings", title: "设置和备份，都在左下角", last: true,
