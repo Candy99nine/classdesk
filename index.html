@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-ClassDesk v5.7 · 2026-12-12
+ClassDesk v5.8 · 2026-12-13
 · 删掉「早读中心」这一页。同一个"今天读什么"原来在早读中心、桌面任务卡、带背里各存一份，
   三处互不同步，越用越乱。现在只留一条路：
   教材资源 → 某一课点「加入带背」→ 这一课进带背队列，桌面任务卡同时换成这一课的内容；
@@ -20,6 +20,7 @@ ClassDesk v5.7 · 2026-12-12
 · 修应用中心存不住：本地 HTML 的源码改存 IndexedDB，不再塞进浏览器那 5MB 的 localStorage；
   只存网址的应用本来就不占地方。保存失败时会明确提示，不再假装存好了。
 · 再修：去掉老版本按网址自动清应用的规则。之前被收掉的几个旧工具，现在重新加进来不会再被自动删掉。
+· 接入百度统计（hm.js），代码放在 </head> 前；只在联网打开时上报，离线/内网静默失败，不影响课堂使用。
 · 修个人背：点「开始跟读」不再自动把句子念出来（那是「听示范」的事）；先听示范，再自己念。
 · 同一课重复加不会再多一份，只更新正文。
 · 任务卡的字再多，底下的 打卡 / 带背 / 配图 也不会被挤到看不见（按钮固定在卡片底部）。
@@ -1070,6 +1071,17 @@ body[data-mode="board"] .seg button.active,body[data-mode="board"] .tab.active{b
 }
 .cd-offer button.pri{background:linear-gradient(145deg,var(--accent),var(--accent-deep));border-color:transparent;color:#fff}
 </style>
+
+<!-- 百度统计代码（站点 ID 1d980b6d…，放在 </head> 前；离线打开时静默失败，不影响使用） -->
+<script>
+var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?1d980b6d6cddb274b6f8e3241d19b660";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+</script>
 </head>
 <body data-density="normal" data-theme="sage">
 
