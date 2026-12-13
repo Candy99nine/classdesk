@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-ClassDesk v5.8 · 2026-12-13
+ClassDesk v5.9 · 2026-12-13
 · 删掉「早读中心」这一页。同一个"今天读什么"原来在早读中心、桌面任务卡、带背里各存一份，
   三处互不同步，越用越乱。现在只留一条路：
   教材资源 → 某一课点「加入带背」→ 这一课进带背队列，桌面任务卡同时换成这一课的内容；
@@ -21,6 +21,7 @@ ClassDesk v5.8 · 2026-12-13
   只存网址的应用本来就不占地方。保存失败时会明确提示，不再假装存好了。
 · 再修：去掉老版本按网址自动清应用的规则。之前被收掉的几个旧工具，现在重新加进来不会再被自动删掉。
 · 接入百度统计（hm.js），代码放在 </head> 前；只在联网打开时上报，离线/内网静默失败，不影响课堂使用。
+· 修应用弹窗里「新标签打开」没反应：原来它和顶部「应用/小游戏」切换共用了同一个动作名，被切换逻辑覆盖了；两个动作已拆开。
 · 修个人背：点「开始跟读」不再自动把句子念出来（那是「听示范」的事）；先听示范，再自己念。
 · 同一课重复加不会再多一份，只更新正文。
 · 任务卡的字再多，底下的 打卡 / 带背 / 配图 也不会被挤到看不见（按钮固定在卡片底部）。
@@ -5680,8 +5681,8 @@ CD.validatePackage = function (obj) {
       (tab === "apps" ? '<button class="btn primary" data-act="app-new">' + CD.icon("i-plus") + "添加应用</button>" : "") +
       "</div></div>" +
       '<div class="tabs" style="margin-bottom:16px;width:fit-content">' +
-      '<button class="tab' + (tab === "apps" ? " active" : "") + '" data-act="app-tab" data-t="apps">' + CD.icon("i-grid") + " 应用</button>" +
-      '<button class="tab' + (tab === "games" ? " active" : "") + '" data-act="app-tab" data-t="games">' + CD.icon("i-game") + " 小游戏</button>" +
+      '<button class="tab' + (tab === "apps" ? " active" : "") + '" data-act="app-viewtab" data-t="apps">' + CD.icon("i-grid") + " 应用</button>" +
+      '<button class="tab' + (tab === "games" ? " active" : "") + '" data-act="app-viewtab" data-t="games">' + CD.icon("i-game") + " 小游戏</button>" +
       "</div>" +
       '<div id="appBody"></div>';
 
@@ -5720,7 +5721,7 @@ CD.validatePackage = function (obj) {
 
   CD.actions["noop"] = function () { };
 
-  CD.actions["app-tab"] = function (el) {
+  CD.actions["app-viewtab"] = function (el) {
     CD.S.ui.appTab = el.getAttribute("data-t");
     CD.save();
     CD.render();
