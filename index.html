@@ -994,17 +994,27 @@ body[data-mode="board"] .seg button.active,body[data-mode="board"] .tab.active{b
   background:var(--paper-soft);color:var(--ink);
   transition:transform .12s,box-shadow .16s,background .16s,border-color .16s;
 }
-/* 打卡页：名字卡片按 --ck-scale 整体放大，历史明细里的不受影响 */
-.ck-wrap .ck-grid{gap:calc(8px*var(--ck-scale,1.15))}
-.ck-wrap .chip-stu{
-  gap:calc(6px*var(--ck-scale,1.15));
-  padding:calc(8px*var(--ck-scale,1.15)) calc(14px*var(--ck-scale,1.15));
-  border-radius:calc(12px*var(--ck-scale,1.15));
-  font-size:calc(14px*var(--ck-scale,1.15));
+/* 打卡页：正方形头像卡（头像在上、名字在下），历史明细里的 chip-stu 保持原样 */
+.ck-wrap .ck-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(96px*var(--ck-scale,1.15)),1fr));
+  gap:calc(8px*var(--ck-scale,1.15));
 }
-.ck-wrap .chip-stu .av{width:calc(26px*var(--ck-scale,1.15));height:calc(26px*var(--ck-scale,1.15));font-size:calc(12px*var(--ck-scale,1.15))}
-.ck-wrap .chip-stu .tm{font-family:var(--font-num);font-size:calc(11px*var(--ck-scale,1.15));font-weight:600;opacity:.72}
-.ck-wrap .chip-stu .av.emo{font-size:calc(16px*var(--ck-scale,1.15))}
+.ck-wrap .chip-stu{
+  flex-direction:column;justify-content:center;align-items:center;
+  gap:calc(6px*var(--ck-scale,1.15));
+  width:100%;aspect-ratio:1/1;
+  padding:calc(10px*var(--ck-scale,1.15)) calc(6px*var(--ck-scale,1.15));
+  border-radius:calc(14px*var(--ck-scale,1.15));
+  font-size:calc(13.5px*var(--ck-scale,1.15));
+  line-height:1.25;text-align:center;
+}
+.ck-wrap .chip-stu .av{
+  width:calc(44px*var(--ck-scale,1.15));height:calc(44px*var(--ck-scale,1.15));
+  font-size:calc(17px*var(--ck-scale,1.15));flex:0 0 auto;
+}
+.ck-wrap .chip-stu .nm{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ck-wrap .chip-stu .tm{font-family:var(--font-num);font-size:calc(10px*var(--ck-scale,1.15));font-weight:600;opacity:.72}
+.ck-wrap .chip-stu .av.emo{font-size:calc(26px*var(--ck-scale,1.15))}
 .ck-wave{
   position:absolute;left:-28px;top:-28px;width:calc(100% + 56px);height:calc(100% + 56px);
   pointer-events:none;z-index:0;opacity:0;transition:opacity .6s ease;
@@ -3155,14 +3165,15 @@ CD.validatePackage = function (obj) {
   }
   CD.avHTML = avHTML;
 
-  /* 一个名字按钮（打卡用），paintCheckin 和初次渲染共用 */
+  /* 一个名字按钮（打卡用），paintCheckin 和初次渲染共用：头像在上、名字在下 */
   function chipHTML(n, ts) {
+    const name = '<span class="nm">' + CD.esc(n) + "</span>";
     if (ts) {
       return '<button class="chip-stu ok" data-act="ck-toggle" data-n="' + CD.esc(n) + '">' +
-        avHTML(n) + CD.esc(n) + '<span class="tm">' + CD.hmOf(ts) + "</span></button>";
+        avHTML(n) + name + '<span class="tm">' + CD.hmOf(ts) + "</span></button>";
     }
     return '<button class="chip-stu" data-act="ck-toggle" data-n="' + CD.esc(n) + '">' +
-      avHTML(n) + CD.esc(n) + "</button>";
+      avHTML(n) + name + "</button>";
   }
 
   /* 压成 128 的方图（居中裁切） */
@@ -3219,10 +3230,10 @@ CD.validatePackage = function (obj) {
       '<button class="btn" data-act="ck-pattern" title="换一种音浪形状，带背页跟着一起变">' + CD.icon("i-sparkle") +
       ((CD.WAVE_PATTERNS || [])[S.recite.pattern || 0] || "音符") + "</button>" +
       '<button class="btn" data-act="ck-pick">' + CD.icon("i-sparkle") + "抽个没打的</button>" +
-      '<span class="ck-size-bar" title="调节名字卡片大小">' +
-      '<button class="btn sm" data-act="ck-size-minus" title="卡片变小">−</button>' +
+      '<span class="ck-size-bar" title="同时调节卡片大小和名字字号">' +
+      '<button class="btn sm" data-act="ck-size-minus" title="卡片和名字变小">−</button>' +
       '<span class="ck-size-num" id="ckScaleNum">' + Math.round((S.cardScale || 1.15) * 100) + "%</span>" +
-      '<button class="btn sm" data-act="ck-size-plus" title="卡片变大">＋</button></span>' +
+      '<button class="btn sm" data-act="ck-size-plus" title="卡片和名字变大">＋</button></span>' +
       '<button class="btn" data-act="ck-shot">' + CD.icon("i-image") + "生成截图</button>" +
       '<button class="btn" data-act="ck-save" title="同一天可以存很多份，存的时候写个备注">' + CD.icon("i-save") + "存档今天</button>" +
       '<button class="btn" data-act="ck-history">' + CD.icon("i-list") + "历史记录</button>" +
