@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-ClassDesk v5.9 · 2026-12-13
+ClassDesk v6.0 · 2026-12-19
 · 删掉「早读中心」这一页。同一个"今天读什么"原来在早读中心、桌面任务卡、带背里各存一份，
   三处互不同步，越用越乱。现在只留一条路：
   教材资源 → 某一课点「加入带背」→ 这一课进带背队列，桌面任务卡同时换成这一课的内容；
@@ -27,6 +27,9 @@ ClassDesk v5.9 · 2026-12-13
 · 任务卡的字再多，底下的 打卡 / 带背 / 配图 也不会被挤到看不见（按钮固定在卡片底部）。
 · 其余同 v4.6：名单直接粘、备份复制 / 粘贴（也认「班级打卡」网页的备份）、两栏打卡、防手快、
   截图 3 列换行不漏人、生成任务先确认、带背速度标字、翻页笔提示常显。
+· v6.0：应用中心前两个内置应用——「早读打卡」「抓娃娃听写」——点一下直接在新标签页打开，
+  不再嵌在 ClassDesk 的小窗口里。老存档第一次用新版打开时会自动补成新标签（只补这一次，
+  之后在应用的「编辑」里想改回「嵌在 ClassDesk 里」也随你）；自己加的应用和「单词闯关·马里奥」不动。
 -->
 <html lang="zh-CN">
 <head>
@@ -1520,8 +1523,8 @@ CD.tableToNames = function (table) { return CD.rowsToNames(table); };
 
 /* ---------- 默认数据 ---------- */
 CD.DEFAULT_APPS = [
-  { id: "app_checkin", name: "早读打卡", icon: "i-check", cat: "早读", url: "https://candy99nine.github.io/classname/", desc: "班级早读 / 背诵打卡，名单管理", open: "iframe", inNav: true, onDesk: false },
-  { id: "app_dictation", name: "抓娃娃听写", icon: "i-game", cat: "课堂", url: "https://candy99nine.github.io/catch-doll-dictation/", desc: "单词听写小游戏，抓娃娃主题", open: "iframe", inNav: false, onDesk: true },
+  { id: "app_checkin", name: "早读打卡", icon: "i-check", cat: "早读", url: "https://candy99nine.github.io/classname/", desc: "班级早读 / 背诵打卡，名单管理", open: "tab", inNav: true, onDesk: false },
+  { id: "app_dictation", name: "抓娃娃听写", icon: "i-game", cat: "课堂", url: "https://candy99nine.github.io/catch-doll-dictation/", desc: "单词听写小游戏，抓娃娃主题", open: "tab", inNav: false, onDesk: true },
   { id: "app_mario", name: "单词闯关·马里奥", icon: "i-game", cat: "小游戏", url: "https://candy99nine.github.io/mariowords", desc: "单词闯关游戏", open: "tab", inNav: false, onDesk: true },
 
 ];
@@ -1758,6 +1761,13 @@ CD.migrate = function (s) {
     (s.apps || []).forEach(function (a) {
       if (a.desc === "她上线过的单词闯关游戏") a.desc = "单词闯关游戏";
     });
+    // v6.0：早读打卡、抓娃娃听写改为点击直接开新标签；老存档只补这一次，之后手动改的不覆盖
+    if (!s.appsTabMigrated) {
+      (s.apps || []).forEach(function (a) {
+        if (a && (a.id === "app_checkin" || a.id === "app_dictation")) a.open = "tab";
+      });
+      s.appsTabMigrated = true;
+    }
     if (Array.isArray(s.cards)) {
       s.cards = s.cards.filter(function (c) {
         return !(c && c.type === "app" && c.data && c.data.appId === "app_teacher");
